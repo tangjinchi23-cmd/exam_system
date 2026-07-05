@@ -5,21 +5,21 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * 登录请求Vo - 用户登录时提交的参数
+ * Login request Vo - the parameters submitted when a user logs in
  */
 @Data
-@Schema(description = "用户登录请求参数")
+@Schema(description = "User login request parameters")
 public class LoginRequestVo {
-    
-    @Schema(description = "用户名", 
-            example = "admin", 
+
+    @Schema(description = "Username",
+            example = "admin",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "用户名不能为空")
-    private String username; // 用户名
-    
-    @Schema(description = "登录密码", 
-            example = "123456", 
+    @NotBlank(message = "The username cannot be empty")
+    private String username; // Username
+
+    @Schema(description = "Login password",
+            example = "123456",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "密码不能为空")
-    private String password; // 密码
-} 
+    @NotBlank(message = "The password cannot be empty")
+    private String password; // Password
+}

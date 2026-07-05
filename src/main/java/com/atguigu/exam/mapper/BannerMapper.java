@@ -4,7 +4,7 @@ import com.atguigu.exam.entity.Banner;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 
 /**
- * 轮播图Mapper接口
+ * Banner Mapper interface
  */
 public interface BannerMapper extends BaseMapper<Banner> {
 

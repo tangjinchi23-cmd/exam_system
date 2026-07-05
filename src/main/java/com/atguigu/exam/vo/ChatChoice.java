@@ -6,25 +6,25 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * AI聊天响应选项Vo
+ * AI chat response choice Vo
  */
 @Data
 public class ChatChoice implements Serializable {
     /**
-     * 索引
+     * Index
      */
-    private int index; // 索引
+    private int index; // Index
 
     /**
-     * 消息
+     * Message
      */
-    private ResponseMessage message; // 消息
+    private ResponseMessage message; // Message
 
     /**
-     * 结束原因
+     * Finish reason
      */
     @JsonProperty("finish_reason")
-    private String finishReason; // 结束原因
+    private String finishReason; // Finish reason
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
-} 
+    private static final long serialVersionUID = 1L; // Serialization version UID
+}

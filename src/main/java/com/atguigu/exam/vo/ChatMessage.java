@@ -6,30 +6,30 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * AI聊天消息Vo
+ * AI chat message Vo
  */
 @Data
 @NoArgsConstructor
 public class ChatMessage implements Serializable {
     /**
-     * 角色 (system, user, assistant)
+     * Role (system, user, assistant)
      */
-    private String role; // 角色
+    private String role; // Role
 
     /**
-     * 消息内容
+     * Message content
      */
-    private String content; // 消息内容
+    private String content; // Message content
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
+    private static final long serialVersionUID = 1L; // Serialization version UID
 
     /**
-     * 构造函数
-     * @param role 角色
-     * @param content 内容
+     * Constructor
+     * @param role the role
+     * @param content the content
      */
     public ChatMessage(String role, String content) {
         this.role = role;
         this.content = content;
     }
-} 
+}

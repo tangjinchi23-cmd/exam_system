@@ -10,33 +10,33 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 视频观看记录Mapper接口
- * 提供视频观看统计相关的数据访问操作
+ * Video view record Mapper interface
+ * Provides data access operations related to video view statistics
  */
 @Mapper
 public interface VideoViewMapper extends BaseMapper<VideoView> {
-    
+
     /**
-     * 获取视频的观看总数
-     * @param videoId 视频ID
-     * @return 观看总数
+     * Get the total number of views for a video
+     * @param videoId the video ID
+     * @return the total number of views
      */
     @Select("SELECT COUNT(*) FROM video_views WHERE video_id = #{videoId}")
     Long getViewCountByVideoId(@Param("videoId") Long videoId);
-    
+
     /**
-     * 获取视频的平均观看时长
-     * @param videoId 视频ID
-     * @return 平均观看时长（秒）
+     * Get the average view duration for a video
+     * @param videoId the video ID
+     * @return the average view duration (seconds)
      */
     @Select("SELECT AVG(view_duration) FROM video_views WHERE video_id = #{videoId} AND view_duration > 0")
     Double getAverageViewDuration(@Param("videoId") Long videoId);
-    
+
     /**
-     * 获取观看统计数据（按日期分组）
-     * @param videoId 视频ID
-     * @param days 统计天数
-     * @return 观看统计列表
+     * Get view statistics (grouped by date)
+     * @param videoId the video ID
+     * @param days the number of days to count
+     * @return the view statistics list
      */
     @Select("SELECT DATE(created_at) as view_date, COUNT(*) as view_count " +
             "FROM video_views " +
@@ -44,4 +44,4 @@ public interface VideoViewMapper extends BaseMapper<VideoView> {
             "GROUP BY DATE(created_at) " +
             "ORDER BY view_date DESC")
     List<Map<String, Object>> getViewStatsByDate(@Param("videoId") Long videoId, @Param("days") Integer days);
-} 
+}

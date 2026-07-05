@@ -7,28 +7,28 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 智能组卷规则的数据传输对象
+ * Data transfer object for smart paper composition rules
  */
 @Data
-@Schema(description = "AI组卷规则配置")
+@Schema(description = "AI paper composition rule configuration")
 public class RuleVo {
 
-    @Schema(description = "题目类型", 
-            example = "CHOICE", 
+    @Schema(description = "Question type",
+            example = "CHOICE",
             allowableValues = {"CHOICE", "JUDGE", "TEXT"})
     private QuestionType type;
 
-    @Schema(description = "指定的题目分类ID列表，为空则不限制分类", 
+    @Schema(description = "The list of specified question category IDs; leave empty to not restrict by category",
             example = "[1, 2, 3]")
     private List<Integer> categoryIds;
 
-    @Schema(description = "需要抽取的题目数量", 
-            example = "10", 
+    @Schema(description = "The number of questions to draw",
+            example = "10",
             minimum = "1")
     private Integer count;
 
-    @Schema(description = "每道题目的分数", 
-            example = "5", 
+    @Schema(description = "The score for each question",
+            example = "5",
             minimum = "1")
     private Integer score;
-} 
+}

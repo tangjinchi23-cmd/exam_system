@@ -5,19 +5,19 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * AI聊天响应消息Vo
+ * AI chat response message Vo
  */
 @Data
 public class ResponseMessage implements Serializable {
     /**
-     * 角色
+     * Role
      */
-    private String role; // 角色
+    private String role; // Role
 
     /**
-     * 内容
+     * Content
      */
-    private String content; // 内容
+    private String content; // Content
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
-} 
+    private static final long serialVersionUID = 1L; // Serialization version UID
+}

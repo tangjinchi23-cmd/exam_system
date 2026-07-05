@@ -10,7 +10,7 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 /**
- * 试卷-题目关联表
+ * Paper-question association table
  * @TableName paper_question
  */
 @TableName(value ="paper_question")
@@ -19,30 +19,30 @@ import java.math.BigDecimal;
 public class PaperQuestion extends BaseEntity {
 
     /**
-     * 试卷ID
+     * Paper ID
      */
-    private Integer paperId; // 试卷ID
+    private Integer paperId; // Paper ID
 
     /**
-     * 题目ID
+     * Question ID
      */
-    private Long questionId; // 题目ID
+    private Long questionId; // Question ID
 
     /**
-     * 题目分数
+     * Question score
      */
-    private BigDecimal score; // 题目分数
+    private BigDecimal score; // Question score
 
 
     /**
-     * 构造函数
-     * @param paperId 试卷ID
-     * @param questionId 题目ID
-     * @param score 分数
+     * Constructor
+     * @param paperId the paper ID
+     * @param questionId the question ID
+     * @param score the score
      */
     public PaperQuestion(Integer paperId, Long questionId, BigDecimal score) {
         this.paperId = paperId;
         this.questionId = questionId;
         this.score = score;
     }
-} 
+}

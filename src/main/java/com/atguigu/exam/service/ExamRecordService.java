@@ -7,8 +7,8 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import java.util.List;
 
 /**
- * 考试记录Service接口
- * 定义考试记录相关的业务方法
+ * Exam record Service interface
+ * Defines the business methods related to exam records
  */
 public interface ExamRecordService extends IService<ExamRecord> {
 

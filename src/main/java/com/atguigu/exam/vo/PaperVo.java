@@ -8,30 +8,30 @@ import java.math.BigDecimal;
 import java.util.Map;
 
 /**
- * 试卷数据传输对象 - 手动创建试卷时使用
+ * Paper data transfer object - used when manually creating a paper
  */
 @Data
-@Schema(description = "试卷创建请求参数")
+@Schema(description = "Paper creation request parameters")
 public class PaperVo implements Serializable {
 
-    @Schema(description = "试卷名称", 
-            example = "Java基础知识测试卷", 
+    @Schema(description = "Paper name",
+            example = "Java Basics Knowledge Test Paper",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    private String name; // 试卷名称
+    private String name; // Paper name
 
-    @Schema(description = "试卷描述说明", 
-            example = "本试卷主要考察Java基础语法、面向对象编程等知识点")
-    private String description; // 试卷描述
+    @Schema(description = "Paper description",
+            example = "This paper mainly examines Java basic syntax, object-oriented programming, and other knowledge points")
+    private String description; // Paper description
 
-    @Schema(description = "考试时长（分钟）", 
-            example = "120", 
-            minimum = "1", 
+    @Schema(description = "Exam duration (minutes)",
+            example = "120",
+            minimum = "1",
             maximum = "600")
     private Integer duration;
 
-    @Schema(description = "试卷题目配置，Key为题目ID，Value为该题分数", 
+    @Schema(description = "Paper question configuration; the key is the question ID and the value is that question's score",
             example = "{\"1\": 5.0, \"2\": 10.0, \"3\": 15.0}")
-    private Map<Integer, BigDecimal> questions; // 题目ID及分值
+    private Map<Integer, BigDecimal> questions; // Question ID and score
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
-} 
+    private static final long serialVersionUID = 1L; // Serialization version UID
+}

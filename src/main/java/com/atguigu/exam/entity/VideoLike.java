@@ -11,34 +11,34 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 视频点赞实体类
- * 记录用户对视频的点赞行为，基于IP进行匿名点赞
+ * Video like entity
+ * Records a user's like action on a video; anonymous likes are based on IP
  */
 @Data
 @TableName("video_likes")
-@Schema(description = "视频点赞记录")
+@Schema(description = "Video like record")
 public class VideoLike {
-    
-    @Schema(description = "点赞ID，唯一标识", example = "1")
+
+    @Schema(description = "Like ID, unique identifier", example = "1")
     @TableId(type = IdType.AUTO)
     private Long id;
-    
-    @Schema(description = "视频ID", example = "1")
+
+    @Schema(description = "Video ID", example = "1")
     private Long videoId;
-    
-    @Schema(description = "用户IP地址（匿名点赞）", example = "192.168.1.100")
+
+    @Schema(description = "User IP address (anonymous like)", example = "192.168.1.100")
     private String userIp;
-    
-    @Schema(description = "用户代理信息", example = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+
+    @Schema(description = "User agent information", example = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
     private String userAgent;
-    
-    @Schema(description = "点赞时间")
+
+    @Schema(description = "Like time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
-    
-    // ========== 非数据库字段 ==========
-    
-    @Schema(description = "视频标题", example = "Java基础语法入门")
+
+    // ========== Non-database fields ==========
+
+    @Schema(description = "Video title", example = "Introduction to Java Basic Syntax")
     @TableField(exist = false)
     private String videoTitle;
-} 
+}

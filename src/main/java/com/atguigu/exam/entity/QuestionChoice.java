@@ -7,27 +7,27 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 题目选项实体类 - 选择题的选项信息
+ * Question choice entity - option information for multiple choice questions
  */
 @Data
 @TableName("question_choices")
-@Schema(description = "题目选项信息")
+@Schema(description = "Question choice information")
 public class QuestionChoice extends BaseEntity{
 
-    
-    @Schema(description = "关联的题目ID", 
+
+    @Schema(description = "The associated question ID",
             example = "1")
-    private Long questionId;  // 题目ID
-    
-    @Schema(description = "选项内容", 
-            example = "Java是面向对象编程语言")
-    private String content;  // 选项内容
-    
-    @Schema(description = "是否为正确答案", 
+    private Long questionId;  // Question ID
+
+    @Schema(description = "The option content",
+            example = "Java is an object-oriented programming language")
+    private String content;  // Option content
+
+    @Schema(description = "Whether this is the correct answer",
             example = "true")
-    private Boolean isCorrect;  // 是否正确答案
-    
-    @Schema(description = "选项排序序号", 
+    private Boolean isCorrect;  // Whether it is the correct answer
+
+    @Schema(description = "The option's sort order number",
             example = "1")
-    private Integer sort;  // 排序
-} 
+    private Integer sort;  // Sort order
+}

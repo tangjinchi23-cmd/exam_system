@@ -3,9 +3,14 @@ package com.atguigu.exam.controller;
 
 import com.atguigu.exam.common.Result;
 import com.atguigu.exam.entity.Banner;
+import com.atguigu.exam.service.BannerService;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
+import com.baomidou.mybatisplus.extension.conditions.update.LambdaUpdateChainWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
@@ -14,106 +19,146 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 轮播图控制器 - 处理轮播图管理相关的HTTP请求
- * 包括图片上传、轮播图的CRUD操作、状态切换等功能
+ * Banner controller - handles HTTP requests related to banner management
+ * Includes image upload, CRUD of banners, status toggling, and more
  */
-@RestController  // REST控制器，返回JSON数据
-@RequestMapping("/api/banners")  // 轮播图API路径前缀
-@CrossOrigin  // 允许跨域访问
-@Tag(name = "轮播图管理", description = "轮播图相关操作，包括图片上传、轮播图增删改查、状态管理等功能")  // Swagger API分组
+@Slf4j
+@RestController  // REST controller, returns JSON data
+@RequestMapping("/api/banners")  // Banner API path prefix
+@CrossOrigin  // Allow cross-origin access
+@Tag(name = "Banner Management", description = "Banner-related operations, including image upload, CRUD of banners, status management, and more")  // Swagger API group
 public class BannerController {
+    @Autowired
+    private BannerService bannerService;
 
-    
     /**
-     * 上传轮播图图片
-     * @param file 图片文件
-     * @return 图片访问URL
+     * Upload a banner image
+     * @param file the image file
+     * @return the image access URL
      */
-    @PostMapping("/upload-image")  // 处理POST请求
-    @Operation(summary = "上传轮播图图片", description = "将图片文件上传到MinIO服务器，返回可访问的图片URL")  // API描述
+    @PostMapping("/upload-image")  // Handle POST requests
+    @Operation(summary = "Upload a banner image", description = "Upload the image file to the MinIO server and return an accessible image URL")  // API description
     public Result<String> uploadBannerImage(
-            @Parameter(description = "要上传的图片文件，支持jpg、png、gif等格式，大小限制5MB") 
-            @RequestParam("file") MultipartFile file) {
-
-        return Result.success("上传图片地址", "图片上传成功");
+            @Parameter(description = "The image file to upload, supporting jpg, png, gif, and other formats, size limited to 5MB")
+            @RequestParam("file") MultipartFile file) throws Exception {
+        String imageUrl = bannerService.uploadBannerImage(file);
+        log.info("upload successfully url {}",imageUrl);
+        return Result.success(imageUrl, "image upload successfully");
     }
-    
+
     /**
-     * 获取启用的轮播图（前台首页使用）
-     * @return 轮播图列表
+     * Get the enabled banners (used by the front-end home page)
+     * @return the banner list
      */
-    @GetMapping("/active")  // 处理GET请求
-    @Operation(summary = "获取启用的轮播图", description = "获取状态为启用的轮播图列表，供前台首页展示使用")  // API描述
+    @GetMapping("/active")  // Handle GET requests
+    @Operation(summary = "Get the enabled banners", description = "Get the list of banners whose status is enabled, for display on the front-end home page")  // API description
     public Result<List<Banner>> getActiveBanners() {
-        return Result.success(null);
-    }
-    
-    /**
-     * 获取所有轮播图（管理后台使用）
-     * @return 轮播图列表
-     */
-    @GetMapping("/list")  // 处理GET请求
-    @Operation(summary = "获取所有轮播图", description = "获取所有轮播图列表，包括启用和禁用的，供管理后台使用")  // API描述
-    public Result<List<Banner>> getAllBanners() {
-        return Result.success(null);
-    }
-    
-    /**
-     * 根据ID获取轮播图
-     * @param id 轮播图ID
-     * @return 轮播图详情
-     */
-    @GetMapping("/{id}")  // 处理GET请求
-    @Operation(summary = "根据ID获取轮播图", description = "根据轮播图ID获取单个轮播图的详细信息")  // API描述  
-    public Result<Banner> getBannerById(@Parameter(description = "轮播图ID") @PathVariable Long id) {
+        // 1. Build query conditions using LambdaQueryWrapper
+        LambdaQueryWrapper<Banner> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Banner::getIsActive,true);
+        queryWrapper.orderByAsc(Banner::getSortOrder);
+        // 2. Wrap the result into Result
+        List<Banner> bannerList = bannerService.list(queryWrapper);
+        Result<List<Banner>> result = Result.success(bannerList);
+        // Log the result of this query
+        log.info("Successfully call the getactive interface. Count: {}, Data: {}", bannerList.size(), bannerList);
+        // 3. Return result
 
-      return Result.error("轮播图不存在");
+        return result;
     }
-    
+
     /**
-     * 添加轮播图
-     * @param banner 轮播图对象
-     * @return 操作结果
+     * Get all banners (used by the admin backend)
+     * @return the banner list
      */
-    @PostMapping("/add")  // 处理POST请求
-    @Operation(summary = "添加轮播图", description = "创建新的轮播图，需要提供图片URL、标题、跳转链接等信息")  // API描述
+    @GetMapping("/list")  // Handle GET requests
+    @Operation(summary = "Get all banners", description = "Get the list of all banners, including enabled and disabled ones, for the admin backend")  // API description
+    public Result<List<Banner>> getAllBanners() {
+        // 1. Query all banner data
+        LambdaQueryWrapper<Banner> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.orderByAsc(Banner::getSortOrder);
+
+        // 2. Wrap the result into Result
+        List<Banner> bannerList = bannerService.list(queryWrapper);
+        Result<List<Banner>> result = Result.success(bannerList);
+        // Log the result of this query
+        log.info("Successfully retrieved all banners. Count: {}, Data: {}", bannerList.size(), bannerList);
+        // 3. Return result
+
+        return result;
+    }
+
+    /**
+     * Get a banner by ID
+     * @param id the banner ID
+     * @return the banner details
+     */
+    @GetMapping("/{id}")  // Handle GET requests
+    @Operation(summary = "Get a banner by ID", description = "Get the detailed information of a single banner by banner ID")  // API description
+    public Result<Banner> getBannerById(@Parameter(description = "Banner ID") @PathVariable Long id) {
+      Banner banner =   bannerService.getById(id);
+      log.info("Successfully get banner {} by id",banner);
+      return Result.error("The banner does not exist");
+    }
+
+    /**
+     * Add a banner
+     * @param banner the banner object
+     * @return the operation result
+     */
+    @PostMapping("/add")  // Handle POST requests
+    @Operation(summary = "Add a banner", description = "Create a new banner; requires an image URL, title, redirect link, and other information")  // API description
     public Result<String> addBanner(@RequestBody Banner banner) {
-        return null;
+        bannerService.save(banner);
+        log.info("Succefully save that banner id {}",banner.getId());
+        return Result.success(null);
     }
-    
+
     /**
-     * 更新轮播图
-     * @param banner 轮播图对象
-     * @return 操作结果
+     * Update a banner
+     * @param banner the banner object
+     * @return the operation result
      */
-    @PutMapping("/update")  // 处理PUT请求
-    @Operation(summary = "更新轮播图", description = "更新轮播图的信息，包括图片、标题、跳转链接、排序等")  // API描述
+    @PutMapping("/update")  // Handle PUT requests
+    @Operation(summary = "Update a banner", description = "Update a banner's information, including image, title, redirect link, sort order, and more")  // API description
     public Result<String> updateBanner(@RequestBody Banner banner) {
-        return null;
+        bannerService.updateById(banner);
+        log.info("successfully update banner id {}",banner.getId());
+        return Result.success(null);
+
     }
-    
+
     /**
-     * 删除轮播图
-     * @param id 轮播图ID
-     * @return 操作结果
+     * Delete a banner
+     * @param id the banner ID
+     * @return the operation result
      */
-    @DeleteMapping("/delete/{id}")  // 处理DELETE请求
-    @Operation(summary = "删除轮播图", description = "根据ID删除指定的轮播图")  // API描述
-    public Result<String> deleteBanner(@Parameter(description = "轮播图ID") @PathVariable Long id) {
-        return null;
+    @DeleteMapping("/delete/{id}")  // Handle DELETE requests
+    @Operation(summary = "Delete a banner", description = "Delete the specified banner by ID")  // API description
+    public Result<String> deleteBanner(@Parameter(description = "Banner ID") @PathVariable Long id) {
+        bannerService.removeById(id);
+        log.info("Successfully delete banners. id: {}", id);
+        return Result.success(null);
     }
-    
+
     /**
-     * 启用/禁用轮播图
-     * @param id 轮播图ID
-     * @param isActive 是否启用
-     * @return 操作结果
+     * Enable/disable a banner
+     * @param id the banner ID
+     * @param isActive whether to enable it
+     * @return the operation result
      */
-    @PutMapping("/toggle/{id}")  // 处理PUT请求
-    @Operation(summary = "切换轮播图状态", description = "启用或禁用指定的轮播图，禁用后不会在前台显示")  // API描述
+    @PutMapping("/toggle/{id}")  // Handle PUT requests
+    @Operation(summary = "Toggle the banner status", description = "Enable or disable the specified banner; once disabled it will not be shown on the front end")  // API description
     public Result<String> toggleBannerStatus(
-            @Parameter(description = "轮播图ID") @PathVariable Long id, 
-            @Parameter(description = "是否启用，true为启用，false为禁用") @RequestParam Boolean isActive) {
-        return null;
+            @Parameter(description = "Banner ID") @PathVariable Long id,
+            @Parameter(description = "Whether to enable it; true to enable, false to disable") @RequestParam Boolean isActive) {
+        //build update condtions
+        LambdaUpdateWrapper<Banner> lambdaUpdateWrapper = new LambdaUpdateWrapper<>();
+        lambdaUpdateWrapper.eq(Banner::getId,id);
+        lambdaUpdateWrapper.set(Banner::getIsActive,isActive);
+        bannerService.update(lambdaUpdateWrapper);
+
+
+        return Result.success(null);
     }
-} 
+}

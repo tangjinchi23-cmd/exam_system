@@ -7,22 +7,22 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * 用户答案提交Vo - 学生提交考试答案时使用
+ * User answer submission Vo - used when a student submits exam answers
  */
 @Data
-@Schema(description = "考试答案提交数据")
+@Schema(description = "Exam answer submission data")
 public class SubmitAnswerVo implements Serializable {
 
-    @Schema(description = "题目ID，指定回答的是哪道题", 
-            example = "1", 
+    @Schema(description = "Question ID; specifies which question is being answered",
+            example = "1",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "题目ID不能为空")
-    private Integer questionId; // 题目ID
+    @NotNull(message = "The question ID cannot be empty")
+    private Integer questionId; // Question ID
 
-    @Schema(description = "用户提交的答案", 
-            example = "A", 
+    @Schema(description = "The answer submitted by the user",
+            example = "A",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    private String userAnswer; // 用户答案
+    private String userAnswer; // User answer
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
-} 
+    private static final long serialVersionUID = 1L; // Serialization version UID
+}

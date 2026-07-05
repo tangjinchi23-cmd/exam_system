@@ -10,31 +10,31 @@ import lombok.Data;
 import java.util.List;
 
 /**
- * 题目分类实体类
+ * Question category entity
  */
 @Data
 @TableName("categories")
-@Schema(description = "题目分类信息")
+@Schema(description = "Question category information")
 public class Category extends BaseEntity {
-    
-    @Schema(description = "分类名称", 
-            example = "Java基础")
-    private String name;  // 分类名称
-    
-    @Schema(description = "父分类ID，顶级分类为0", 
-            example = "0")
-    private Long parentId;  // 父分类ID，顶级分类为0
-    
-    @Schema(description = "排序序号，数字越小越靠前", 
-            example = "1")
-    private Integer sort;  // 排序字段
-    
-    @Schema(description = "子分类列表，用于构建分类树结构")
-    @TableField(exist = false)
-    private List<Category> children;  // 子分类列表，不映射到数据库
 
-    @Schema(description = "该分类下的题目数量", 
+    @Schema(description = "Category name",
+            example = "Java Basics")
+    private String name;  // Category name
+
+    @Schema(description = "Parent category ID; top-level categories have 0",
+            example = "0")
+    private Long parentId;  // Parent category ID; top-level categories have 0
+
+    @Schema(description = "Sort order number; the smaller the number, the higher it ranks",
+            example = "1")
+    private Integer sort;  // Sort field
+
+    @Schema(description = "The list of child categories, used to build the category tree structure")
+    @TableField(exist = false)
+    private List<Category> children;  // Child category list, not mapped to the database
+
+    @Schema(description = "The number of questions under this category",
             example = "25")
     @TableField(exist = false)
-    private Long count;  // 题目数量，不映射到数据库
-} 
+    private Long count;  // Question count, not mapped to the database
+}

@@ -7,35 +7,35 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * AI聊天请求Vo
+ * AI chat request Vo
  */
 @Data
 @Builder
 public class ChatRequest implements Serializable {
     /**
-     * 模型名称
+     * Model name
      */
-    private String model; // 模型名称
+    private String model; // Model name
 
     /**
-     * 消息列表
+     * Message list
      */
-    private List<ChatMessage> messages; // 消息列表
+    private List<ChatMessage> messages; // Message list
 
     /**
-     * 是否使用流式传输
+     * Whether to use streaming
      */
-    private boolean stream = false; // 是否使用流式传输
+    private boolean stream = false; // Whether to use streaming
 
     /**
-     * 生成文本的随机性，介于0和1之间
+     * The randomness of the generated text, between 0 and 1
      */
-    private double temperature = 0.3; // 温度参数
+    private double temperature = 0.3; // Temperature parameter
 
     /**
-     * 最大生成token数
+     * The maximum number of tokens to generate
      */
-    private Integer maxTokens; // 最大生成token数
+    private Integer maxTokens; // The maximum number of tokens to generate
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
-} 
+    private static final long serialVersionUID = 1L; // Serialization version UID
+}

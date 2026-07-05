@@ -13,105 +13,105 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 /**
- * 视频分类控制器
- * 处理视频分类管理相关的HTTP请求
+ * Video category controller
+ * Handles HTTP requests related to video category management
  */
 @RestController
 @RequestMapping("/api/video-categories")
-@Tag(name = "视频分类管理", description = "视频分类相关操作，包括分类的增删改查、树形结构管理等功能")
+@Tag(name = "Video Category Management", description = "Video-category-related operations, including CRUD of categories, tree structure management, and more")
 public class VideoCategoryController {
 
     @Autowired
     private VideoCategoryService videoCategoryService;
 
     /**
-     * 获取分类列表（包含视频数量）
-     * @return 分类列表数据
+     * Get the category list (including video counts)
+     * @return the category list data
      */
     @GetMapping
-    @Operation(summary = "获取分类列表", description = "获取所有视频分类列表，包含每个分类下的视频数量统计")
+    @Operation(summary = "Get the category list", description = "Get the list of all video categories, including the video count under each category")
     public Result<List<VideoCategory>> getCategories() {
         return Result.success(videoCategoryService.getAllCategories());
     }
 
     /**
-     * 获取分类树形结构
-     * @return 分类树数据
+     * Get the category tree structure
+     * @return the category tree data
      */
     @GetMapping("/tree")
-    @Operation(summary = "获取分类树形结构", description = "获取视频分类的树形层级结构，用于前端组件展示")
+    @Operation(summary = "Get the category tree structure", description = "Get the hierarchical tree structure of video categories, used for front-end components")
     public Result<List<VideoCategory>> getCategoryTree() {
         return Result.success(videoCategoryService.getCategoryTree());
     }
 
     /**
-     * 获取顶级分类列表
-     * @return 顶级分类列表
+     * Get the top-level category list
+     * @return the list of top-level categories
      */
     @GetMapping("/top")
-    @Operation(summary = "获取顶级分类", description = "获取所有启用的顶级分类，用于导航菜单")
+    @Operation(summary = "Get the top-level categories", description = "Get all enabled top-level categories, used for the navigation menu")
     public Result<List<VideoCategory>> getTopCategories() {
         return Result.success(videoCategoryService.getTopCategories());
     }
 
     /**
-     * 根据父级分类ID获取子分类
-     * @param parentId 父级分类ID
-     * @return 子分类列表
+     * Get child categories by parent category ID
+     * @param parentId the parent category ID
+     * @return the list of child categories
      */
     @GetMapping("/children/{parentId}")
-    @Operation(summary = "获取子分类", description = "根据父级分类ID获取其下的子分类列表")
+    @Operation(summary = "Get child categories", description = "Get the list of child categories under a parent category by its ID")
     public Result<List<VideoCategory>> getChildCategories(
-            @Parameter(description = "父级分类ID") @PathVariable Long parentId) {
+            @Parameter(description = "Parent category ID") @PathVariable Long parentId) {
         return Result.success(videoCategoryService.getChildCategories(parentId));
     }
 
     /**
-     * 根据ID获取分类详情
-     * @param id 分类ID
-     * @return 分类详情
+     * Get category details by ID
+     * @param id the category ID
+     * @return the category details
      */
     @GetMapping("/{id}")
-    @Operation(summary = "获取分类详情", description = "根据分类ID获取详细信息，包含视频数量和父级分类名称")
+    @Operation(summary = "Get category details", description = "Get the detailed information by category ID, including the video count and parent category name")
     public Result<VideoCategory> getCategoryById(
-            @Parameter(description = "分类ID") @PathVariable Long id) {
+            @Parameter(description = "Category ID") @PathVariable Long id) {
         return Result.success(videoCategoryService.getCategoryById(id));
     }
 
     /**
-     * 添加分类
-     * @param category 分类对象
-     * @return 操作结果
+     * Add a category
+     * @param category the category object
+     * @return the operation result
      */
     @PostMapping
-    @Operation(summary = "添加新分类", description = "创建新的视频分类，支持设置父分类实现层级结构")
+    @Operation(summary = "Add a new category", description = "Create a new video category, supporting a parent category to build a hierarchical structure")
     public Result<Void> addCategory(@RequestBody VideoCategory category) {
         videoCategoryService.addCategory(category);
         return Result.success(null);
     }
 
     /**
-     * 更新分类
-     * @param category 分类对象
-     * @return 操作结果
+     * Update a category
+     * @param category the category object
+     * @return the operation result
      */
     @PutMapping
-    @Operation(summary = "更新分类信息", description = "修改分类的名称、描述、排序等信息")
+    @Operation(summary = "Update category information", description = "Modify the name, description, sort order, and other information of a category")
     public Result<Void> updateCategory(@RequestBody VideoCategory category) {
         videoCategoryService.updateCategory(category);
         return Result.success(null);
     }
 
     /**
-     * 删除分类
-     * @param id 分类ID
-     * @return 操作结果
+     * Delete a category
+     * @param id the category ID
+     * @return the operation result
      */
     @DeleteMapping("/{id}")
-    @Operation(summary = "删除分类", description = "删除指定的视频分类，注意：删除前需确保分类下没有视频")
+    @Operation(summary = "Delete a category", description = "Delete the specified video category. Note: before deleting, ensure there are no videos under the category")
     public Result<Void> deleteCategory(
-            @Parameter(description = "分类ID") @PathVariable Long id) {
+            @Parameter(description = "Category ID") @PathVariable Long id) {
         videoCategoryService.deleteCategory(id);
         return Result.success(null);
     }
-} 
+}

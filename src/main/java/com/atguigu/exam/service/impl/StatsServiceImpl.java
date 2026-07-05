@@ -15,98 +15,98 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 
 /**
- * 统计数据服务实现类
+ * Statistics service implementation class
  */
 @Slf4j
 @Service
 public class StatsServiceImpl implements StatsService {
 
     @Autowired
-    private QuestionMapper questionMapper;  // 题目Mapper
-    
+    private QuestionMapper questionMapper;  // Question Mapper
+
     @Autowired
-    private UserMapper userMapper;  // 用户Mapper
-    
+    private UserMapper userMapper;  // User Mapper
+
     @Autowired
-    private ExamRecordMapper examRecordMapper;  // 考试记录Mapper
-    
+    private ExamRecordMapper examRecordMapper;  // Exam record Mapper
+
     @Autowired
-    private CategoryMapper categoryMapper;  // 分类Mapper
-    
+    private CategoryMapper categoryMapper;  // Category Mapper
+
     @Autowired
-    private PaperMapper paperMapper;  // 试卷Mapper
+    private PaperMapper paperMapper;  // Paper Mapper
 
     @Override
     public StatsVo getSystemStats() {
         StatsVo stats = new StatsVo();
-        
+
         try {
-            // 统计题目总数  // 查询题目数量
+            // Count the total number of questions  // Query the question count
             Long questionCount = questionMapper.selectCount(new QueryWrapper<>());
             stats.setQuestionCount(questionCount);
-            log.info("题目总数: {}", questionCount);
+            log.info("Total number of questions: {}", questionCount);
         } catch (Exception e) {
-            log.error("查询题目总数失败: {}", e.getMessage());
+            log.error("Failed to query the total number of questions: {}", e.getMessage());
             stats.setQuestionCount(0L);
         }
-        
+
         try {
-            // 统计用户总数  // 查询用户数量
+            // Count the total number of users  // Query the user count
             Long userCount = userMapper.selectCount(new QueryWrapper<>());
             stats.setUserCount(userCount);
-            log.info("用户总数: {}", userCount);
+            log.info("Total number of users: {}", userCount);
         } catch (Exception e) {
-            log.error("查询用户总数失败: {}", e.getMessage());
+            log.error("Failed to query the total number of users: {}", e.getMessage());
             stats.setUserCount(0L);
         }
-        
+
         try {
-            // 统计考试总场次  // 查询考试记录总数
+            // Count the total number of exam sessions  // Query the total number of exam records
             Long examCount = examRecordMapper.selectCount(new QueryWrapper<>());
             stats.setExamCount(examCount);
-            log.info("考试总场次: {}", examCount);
+            log.info("Total number of exam sessions: {}", examCount);
         } catch (Exception e) {
-            log.error("查询考试总场次失败: {}", e.getMessage());
+            log.error("Failed to query the total number of exam sessions: {}", e.getMessage());
             stats.setExamCount(0L);
         }
-        
+
         try {
-            // 统计今日考试次数  // 查询今天的考试记录（使用create_time字段）
+            // Count the number of exams today  // Query today's exam records (using the create_time field)
             LocalDate today = LocalDate.now();
-            LocalDateTime startOfDay = today.atStartOfDay();  // 今天00:00:00
-            LocalDateTime endOfDay = today.atTime(LocalTime.MAX);  // 今天23:59:59
-            
+            LocalDateTime startOfDay = today.atStartOfDay();  // Today 00:00:00
+            LocalDateTime endOfDay = today.atTime(LocalTime.MAX);  // Today 23:59:59
+
             QueryWrapper<ExamRecord> todayQueryWrapper = new QueryWrapper<>();
-            todayQueryWrapper.between("create_time", startOfDay, endOfDay);  // 使用正确的字段名
+            todayQueryWrapper.between("create_time", startOfDay, endOfDay);  // Use the correct field name
             Long todayExamCount = examRecordMapper.selectCount(todayQueryWrapper);
             stats.setTodayExamCount(todayExamCount);
-            log.info("今日考试次数: {}", todayExamCount);
+            log.info("Number of exams today: {}", todayExamCount);
         } catch (Exception e) {
-            log.error("查询今日考试次数失败: {}", e.getMessage());
+            log.error("Failed to query the number of exams today: {}", e.getMessage());
             stats.setTodayExamCount(0L);
         }
-        
+
         try {
-            // 统计分类总数  // 查询分类数量
+            // Count the total number of categories  // Query the category count
             Long categoryCount = categoryMapper.selectCount(new QueryWrapper<>());
             stats.setCategoryCount(categoryCount);
-            log.info("分类总数: {}", categoryCount);
+            log.info("Total number of categories: {}", categoryCount);
         } catch (Exception e) {
-            log.error("查询分类总数失败: {}", e.getMessage());
+            log.error("Failed to query the total number of categories: {}", e.getMessage());
             stats.setCategoryCount(0L);
         }
-        
+
         try {
-            // 统计试卷总数  // 查询试卷数量
+            // Count the total number of papers  // Query the paper count
             Long paperCount = paperMapper.selectCount(new QueryWrapper<>());
             stats.setPaperCount(paperCount);
-            log.info("试卷总数: {}", paperCount);
+            log.info("Total number of papers: {}", paperCount);
         } catch (Exception e) {
-            log.error("查询试卷总数失败: {}", e.getMessage());
+            log.error("Failed to query the total number of papers: {}", e.getMessage());
             stats.setPaperCount(0L);
         }
-        
-        log.info("系统统计数据获取完成: {}", stats);
+
+        log.info("System statistics data retrieval completed: {}", stats);
         return stats;
     }
-} 
+}

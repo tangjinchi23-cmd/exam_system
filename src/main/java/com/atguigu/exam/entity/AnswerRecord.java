@@ -11,38 +11,38 @@ import lombok.NoArgsConstructor;
 import java.io.Serializable;
 
 /**
- * 答题记录表 - 存储学生每道题的答题详情
+ * Answer record table - stores the answer details for each question of a student
  */
 @TableName(value ="answer_record")
 @Data
 @NoArgsConstructor
-@Schema(description = "答题记录信息")
+@Schema(description = "Answer record information")
 public class AnswerRecord extends BaseEntity {
 
-    @Schema(description = "关联的考试记录ID", 
+    @Schema(description = "The associated exam record ID",
             example = "1")
-    private Integer examRecordId; // 考试记录ID
+    private Integer examRecordId; // Exam record ID
 
-    @Schema(description = "题目ID", 
+    @Schema(description = "Question ID",
             example = "5")
-    private Integer questionId; // 题目ID
+    private Integer questionId; // Question ID
 
-    @Schema(description = "学生提交的答案", 
+    @Schema(description = "The answer submitted by the student",
             example = "A")
-    private String userAnswer; // 用户答案
+    private String userAnswer; // User answer
 
-    @Schema(description = "该题得分", 
+    @Schema(description = "The score for this question",
             example = "5")
-    private Integer score; // 得分
+    private Integer score; // Score
 
-    @Schema(description = "答题正确性", 
-            example = "1", 
+    @Schema(description = "Answer correctness",
+            example = "1",
             allowableValues = {"0", "1", "2"})
-    private Integer isCorrect; // 是否正确 (0: 错误, 1: 正确, 2: 部分正确)
+    private Integer isCorrect; // Whether correct (0: incorrect, 1: correct, 2: partially correct)
 
-    @Schema(description = "AI智能批改的评价意见", 
-            example = "答案基本正确，但缺少关键概念的解释...")
-    private String aiCorrection; // AI批改意见
+    @Schema(description = "The evaluation comments from AI-powered grading",
+            example = "The answer is basically correct, but it lacks an explanation of the key concepts...")
+    private String aiCorrection; // AI grading comments
 
 
     public AnswerRecord(Integer examRecordId, Integer questionId, String userAnswer) {
@@ -50,4 +50,4 @@ public class AnswerRecord extends BaseEntity {
         this.questionId = questionId;
         this.userAnswer = userAnswer;
     }
-} 
+}

@@ -6,21 +6,21 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
 /**
- * 开始考试请求Vo - 学生开始考试时提交的参数
+ * Start exam request Vo - the parameters submitted when a student starts an exam
  */
 @Data
-@Schema(description = "开始考试请求参数")
+@Schema(description = "Start exam request parameters")
 public class StartExamVo {
-    
-    @Schema(description = "试卷ID，指定要参加的考试试卷", 
-            example = "1", 
+
+    @Schema(description = "Paper ID; specifies the exam paper to take",
+            example = "1",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotNull(message = "试卷ID不能为空")
-    private Integer paperId; // 试卷ID
-    
-    @Schema(description = "考生姓名", 
-            example = "张三", 
+    @NotNull(message = "The paper ID cannot be empty")
+    private Integer paperId; // Paper ID
+
+    @Schema(description = "Candidate name",
+            example = "John Doe",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "考生姓名不能为空")
-    private String studentName; // 考生姓名
-} 
+    @NotBlank(message = "The candidate name cannot be empty")
+    private String studentName; // Candidate name
+}

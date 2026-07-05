@@ -15,8 +15,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * 视频分类Service实现类
- * 提供视频分类管理的业务逻辑实现
+ * Video category Service implementation class
+ * Provides the business logic implementation for video category management
  */
 @Service
 public class VideoCategoryServiceImpl implements VideoCategoryService {
@@ -29,31 +29,31 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
 
     @Override
     public List<VideoCategory> getCategoryTree() {
-        // 获取所有启用的分类
+        // Get all enabled categories
         List<VideoCategory> allCategories = videoCategoryMapper.selectList(
             new LambdaQueryWrapper<VideoCategory>()
                 .eq(VideoCategory::getStatus, 1)
                 .orderByAsc(VideoCategory::getSortOrder)
         );
-        
-        // 获取并填充每个分类的视频数量
+
+        // Get and fill in the video count for each category
         fillVideoCount(allCategories);
-        
-        // 构建树形结构
+
+        // Build the tree structure
         return buildTree(allCategories);
     }
 
     @Override
     public List<VideoCategory> getAllCategories() {
-        // 获取所有分类
+        // Get all categories
         List<VideoCategory> categories = videoCategoryMapper.selectList(
             new LambdaQueryWrapper<VideoCategory>()
                 .orderByAsc(VideoCategory::getSortOrder)
         );
-        
-        // 获取并填充每个分类的视频数量
+
+        // Get and fill in the video count for each category
         fillVideoCount(categories);
-        
+
         return categories;
     }
 
@@ -71,15 +71,15 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
     public VideoCategory getCategoryById(Long id) {
         VideoCategory category = videoCategoryMapper.selectById(id);
         if (category != null) {
-            // 获取视频数量
+            // Get the video count
             Long videoCount = videoMapper.selectCount(
                 new LambdaQueryWrapper<Video>()
                     .eq(Video::getCategoryId, id)
                     .eq(Video::getStatus, Video.STATUS_PUBLISHED)
             );
             category.setVideoCount(videoCount);
-            
-            // 如果有父级分类，获取父级分类名称
+
+            // If there is a parent category, get the parent category name
             if (category.getParentId() != null && category.getParentId() > 0) {
                 VideoCategory parentCategory = videoCategoryMapper.selectById(category.getParentId());
                 if (parentCategory != null) {
@@ -92,28 +92,28 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
 
     @Override
     public void addCategory(VideoCategory category) {
-        // 验证父级分类是否存在
+        // Validate whether the parent category exists
         if (category.getParentId() != null && category.getParentId() > 0) {
             VideoCategory parentCategory = videoCategoryMapper.selectById(category.getParentId());
             if (parentCategory == null) {
-                throw new RuntimeException("父级分类不存在");
+                throw new RuntimeException("The parent category does not exist");
             }
             if (parentCategory.getStatus() == 0) {
-                throw new RuntimeException("父级分类已被禁用");
+                throw new RuntimeException("The parent category has been disabled");
             }
         }
-        
-        // 检查同级分类名称是否重复
+
+        // Check whether a category with the same name exists at the same level
         Long count = videoCategoryMapper.selectCount(
             new LambdaQueryWrapper<VideoCategory>()
                 .eq(VideoCategory::getName, category.getName())
                 .eq(VideoCategory::getParentId, category.getParentId() == null ? 0 : category.getParentId())
         );
         if (count > 0) {
-            throw new RuntimeException("同级分类下已存在相同名称的分类");
+            throw new RuntimeException("A category with the same name already exists at the same level");
         }
-        
-        // 设置默认值
+
+        // Set default values
         if (category.getParentId() == null) {
             category.setParentId(0L);
         }
@@ -123,7 +123,7 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
         if (category.getStatus() == null) {
             category.setStatus(1);
         }
-        
+
         videoCategoryMapper.insert(category);
     }
 
@@ -131,24 +131,24 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
     public void updateCategory(VideoCategory category) {
         VideoCategory existingCategory = videoCategoryMapper.selectById(category.getId());
         if (existingCategory == null) {
-            throw new RuntimeException("分类不存在");
+            throw new RuntimeException("The category does not exist");
         }
-        
-        // 验证父级分类
+
+        // Validate the parent category
         if (category.getParentId() != null && category.getParentId() > 0) {
-            // 不能将自己设为父级分类
+            // Cannot set itself as its own parent category
             if (category.getParentId().equals(category.getId())) {
-                throw new RuntimeException("不能将自己设为父级分类");
+                throw new RuntimeException("Cannot set itself as its own parent category");
             }
-            
-            // 验证父级分类是否存在
+
+            // Validate whether the parent category exists
             VideoCategory parentCategory = videoCategoryMapper.selectById(category.getParentId());
             if (parentCategory == null) {
-                throw new RuntimeException("父级分类不存在");
+                throw new RuntimeException("The parent category does not exist");
             }
         }
-        
-        // 检查同级分类名称是否重复
+
+        // Check whether a category with the same name exists at the same level
         Long count = videoCategoryMapper.selectCount(
             new LambdaQueryWrapper<VideoCategory>()
                 .eq(VideoCategory::getName, category.getName())
@@ -156,9 +156,9 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
                 .ne(VideoCategory::getId, category.getId())
         );
         if (count > 0) {
-            throw new RuntimeException("同级分类下已存在相同名称的分类");
+            throw new RuntimeException("A category with the same name already exists at the same level");
         }
-        
+
         videoCategoryMapper.updateById(category);
     }
 
@@ -166,74 +166,74 @@ public class VideoCategoryServiceImpl implements VideoCategoryService {
     public void deleteCategory(Long id) {
         VideoCategory category = videoCategoryMapper.selectById(id);
         if (category == null) {
-            throw new RuntimeException("分类不存在");
+            throw new RuntimeException("The category does not exist");
         }
-        
-        // 检查是否有子分类
+
+        // Check whether there are child categories
         Long childCount = videoCategoryMapper.selectCount(
             new LambdaQueryWrapper<VideoCategory>()
                 .eq(VideoCategory::getParentId, id)
         );
         if (childCount > 0) {
-            throw new RuntimeException("该分类下有子分类，无法删除");
+            throw new RuntimeException("This category has child categories and cannot be deleted");
         }
-        
-        // 检查是否有视频
+
+        // Check whether there are videos
         Long videoCount = videoMapper.selectCount(
             new LambdaQueryWrapper<Video>()
                 .eq(Video::getCategoryId, id)
         );
         if (videoCount > 0) {
-            throw new RuntimeException("该分类下有视频，无法删除");
+            throw new RuntimeException("This category has videos and cannot be deleted");
         }
-        
+
         videoCategoryMapper.deleteById(id);
     }
 
     /**
-     * 填充分类的视频数量
+     * Fill in the video count for the categories
      */
     private void fillVideoCount(List<VideoCategory> categories) {
-        // 获取每个分类的视频数量
+        // Get the video count for each category
         List<Map<String, Object>> videoCountList = videoCategoryMapper.getCategoryVideoCount();
-        
-        // 将结果转换为Map<Long, Long>格式
+
+        // Convert the result into a Map<Long, Long> format
         Map<Long, Long> videoCountMap = videoCountList.stream()
             .collect(Collectors.toMap(
                 map -> Long.valueOf(map.get("categoryId").toString()),
                 map -> Long.valueOf(map.get("videoCount").toString())
             ));
-        
-        // 设置视频数量
-        categories.forEach(category -> 
+
+        // Set the video count
+        categories.forEach(category ->
             category.setVideoCount(videoCountMap.getOrDefault(category.getId(), 0L))
         );
     }
 
     /**
-     * 构建树形结构
+     * Build the tree structure
      */
     private List<VideoCategory> buildTree(List<VideoCategory> categories) {
-        // 按parentId分组
+        // Group by parentId
         Map<Long, List<VideoCategory>> childrenMap = categories.stream()
             .collect(Collectors.groupingBy(VideoCategory::getParentId));
-        
-        // 设置children属性，并从下至上汇总视频数量
+
+        // Set the children property and aggregate the video count from bottom to top
         categories.forEach(category -> {
             List<VideoCategory> children = childrenMap.getOrDefault(category.getId(), new ArrayList<>());
             category.setChildren(children);
-            
-            // 汇总子分类的视频数量到父分类
+
+            // Aggregate the child categories' video counts into the parent category
             long childrenCount = children.stream()
                 .mapToLong(c -> c.getVideoCount() != null ? c.getVideoCount() : 0L)
                 .sum();
             long selfCount = category.getVideoCount() != null ? category.getVideoCount() : 0L;
             category.setVideoCount(selfCount + childrenCount);
         });
-        
-        // 返回顶级分类（parentId = 0）
+
+        // Return the top-level categories (parentId = 0)
         return categories.stream()
             .filter(c -> c.getParentId() == 0)
             .collect(Collectors.toList());
     }
-} 
+}

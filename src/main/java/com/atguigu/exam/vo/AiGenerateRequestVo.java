@@ -7,46 +7,46 @@ import jakarta.validation.constraints.NotBlank;
 import lombok.Data;
 
 /**
- * AI生成题目请求Vo - 智能生成题目所需的参数
+ * AI question generation request Vo - the parameters required for smart question generation
  */
 @Data
-@Schema(description = "AI智能生成题目请求参数")
+@Schema(description = "AI smart question generation request parameters")
 public class AiGenerateRequestVo {
-    
-    @Schema(description = "生成题目的主题", 
-            example = "Java面向对象编程", 
+
+    @Schema(description = "The topic for generating questions",
+            example = "Java object-oriented programming",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @NotBlank(message = "主题不能为空")
-    private String topic; // 生成题目的主题，如"Spring框架"
-    
-    @Schema(description = "生成题目的数量，范围1-20", 
-            example = "5", 
-            minimum = "1", 
+    @NotBlank(message = "The topic cannot be empty")
+    private String topic; // The topic for generating questions, e.g. "Spring framework"
+
+    @Schema(description = "The number of questions to generate, range 1-20",
+            example = "5",
+            minimum = "1",
             maximum = "20",
             requiredMode = Schema.RequiredMode.REQUIRED)
-    @Min(value = 1, message = "题目数量至少为1")
-    @Max(value = 20, message = "题目数量最多为20")
-    private Integer count; // 生成题目数量
-    
-    @Schema(description = "题目类型，多个用逗号分隔", 
-            example = "CHOICE,JUDGE,TEXT", 
+    @Min(value = 1, message = "The number of questions must be at least 1")
+    @Max(value = 20, message = "The number of questions must be at most 20")
+    private Integer count; // The number of questions to generate
+
+    @Schema(description = "Question types, multiple values separated by commas",
+            example = "CHOICE,JUDGE,TEXT",
             allowableValues = {"CHOICE", "JUDGE", "TEXT", "CHOICE,JUDGE", "CHOICE,TEXT", "JUDGE,TEXT", "CHOICE,JUDGE,TEXT"})
-    private String types; // 题目类型：如"CHOICE,JUDGE,TEXT" 多个用逗号分隔
-    
-    @Schema(description = "题目难度等级", 
-            example = "MEDIUM", 
+    private String types; // Question types: e.g. "CHOICE,JUDGE,TEXT", multiple separated by commas
+
+    @Schema(description = "Question difficulty level",
+            example = "MEDIUM",
             allowableValues = {"EASY", "MEDIUM", "HARD"})
-    private String difficulty; // 难度：EASY、MEDIUM、HARD
-    
-    @Schema(description = "题目分类ID，可以指定生成题目所属的分类", 
+    private String difficulty; // Difficulty: EASY, MEDIUM, HARD
+
+    @Schema(description = "Question category ID; you can specify the category the generated questions belong to",
             example = "1")
-    private Long categoryId; // 分类ID
-    
-    @Schema(description = "是否包含多选题，仅在题目类型包含CHOICE时有效", 
+    private Long categoryId; // Category ID
+
+    @Schema(description = "Whether to include multiple-answer questions; only valid when the question types include CHOICE",
             example = "false")
-    private Boolean includeMultiple; // 是否包含多选题
-    
-    @Schema(description = "额外的生成要求和说明", 
-            example = "重点考察实际应用，包含代码示例")
-    private String requirements; // 额外要求，如"重点考察实际应用"
-} 
+    private Boolean includeMultiple; // Whether to include multiple-answer questions
+
+    @Schema(description = "Additional generation requirements and instructions",
+            example = "Focus on practical application and include code examples")
+    private String requirements; // Additional requirements, e.g. "Focus on practical application"
+}

@@ -13,46 +13,46 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * 统计控制器 - 处理系统数据统计相关的HTTP请求
- * 包括系统概览数据、各种统计信息等功能
+ * Stats controller - handles HTTP requests related to system data statistics
+ * Includes system overview data, various statistics, and more
  */
-@RestController  // REST控制器，返回JSON数据
-@RequestMapping("/api/stats")  // 统计API路径前缀
-@CrossOrigin(origins = "*")  // 允许跨域访问
-@Tag(name = "数据统计", description = "系统统计相关操作，包括概览数据、图表统计等功能")  // Swagger API分组
+@RestController  // REST controller, returns JSON data
+@RequestMapping("/api/stats")  // Stats API path prefix
+@CrossOrigin(origins = "*")  // Allow cross-origin access
+@Tag(name = "Data Statistics", description = "System-statistics-related operations, including overview data, chart statistics, and more")  // Swagger API group
 public class StatsController {
 
     /**
-     * 注入统计业务服务
+     * Inject the statistics business service
      */
     @Autowired
     private StatsService statsService;
 
     /**
-     * 获取系统统计数据
-     * 包括题目数量、用户数量、考试数量等
-     * @return 系统统计信息
+     * Get the system statistics data
+     * Includes the number of questions, users, exams, etc.
+     * @return the system statistics information
      */
-    @GetMapping("/overview")  // 处理GET请求
-    @Operation(summary = "获取系统概览统计", description = "获取系统的概览统计数据，包括题目、用户、考试等各项数量统计")  // API描述
+    @GetMapping("/overview")  // Handle GET requests
+    @Operation(summary = "Get the system overview statistics", description = "Get the system's overview statistics, including the counts of questions, users, exams, and more")  // API description
     public Result<StatsVo> getSystemStats() {
         StatsVo stats = statsService.getSystemStats();
         return Result.success(stats);
     }
 
     /**
-     * 测试数据库连接
-     * @return 测试结果
+     * Test the database connection
+     * @return the test result
      */
-    @GetMapping("/test")  // 处理GET请求
-    @Operation(summary = "测试数据库连接", description = "测试系统数据库连接状态，用于系统健康检查")  // API描述
+    @GetMapping("/test")  // Handle GET requests
+    @Operation(summary = "Test the database connection", description = "Test the system's database connection status, used for a system health check")  // API description
     public Result<String> testDatabase() {
         try {
-            // 简单测试数据库连接，通过获取统计数据来验证
+            // Simply test the database connection by retrieving statistics to verify it
             StatsVo stats = statsService.getSystemStats();
-            return Result.success("数据库连接正常，统计数据：" + stats.toString());
+            return Result.success("Database connection is normal, statistics data: " + stats.toString());
         } catch (Exception e) {
-            return Result.error("数据库连接测试异常：" + e.getMessage());
+            return Result.error("Database connection test error: " + e.getMessage());
         }
     }
-} 
+}

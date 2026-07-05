@@ -2,6 +2,7 @@ package com.atguigu.exam.controller;
 
 
 import com.atguigu.exam.common.Result;
+import com.atguigu.exam.service.QuestionService;
 import com.atguigu.exam.utils.ExcelUtil;
 import com.atguigu.exam.vo.AiGenerateRequestVo;
 import com.atguigu.exam.vo.QuestionImportVo;
@@ -9,141 +10,146 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 题目批量管理控制器 - 处理题目批量操作相关的HTTP请求
- * 包括Excel导入、AI生成题目、批量验证等功能
+ * Question batch management controller - handles HTTP requests related to batch question operations
+ * Includes Excel import, AI question generation, batch validation, and more
  */
-@Slf4j  // 日志注解
-@RestController  // REST控制器，返回JSON数据
-@RequestMapping("/api/questions/batch")  // 题目批量操作API路径前缀
-@CrossOrigin(origins = "*")  // 允许跨域访问
-@Tag(name = "题目批量操作", description = "题目批量管理相关操作，包括Excel导入、AI生成题目、批量验证等功能")  // Swagger API分组
+@Slf4j  // Logging annotation
+@RestController  // REST controller, returns JSON data
+@RequestMapping("/api/questions/batch")  // Batch question operation API path prefix
+@CrossOrigin(origins = "*")  // Allow cross-origin access
+@Tag(name = "Question Batch Operations", description = "Batch question management operations, including Excel import, AI question generation, batch validation, and more")  // Swagger API group
 public class QuestionBatchController {
-    
+
+    @Autowired
+    private QuestionService   questionService;
+    /**
+     * Download the Excel import template
+     * @return the Excel template file
+     */
+    @GetMapping("/template")  // Handle GET requests
+    @Operation(summary = "Download the Excel import template", description = "Download the Excel template file for batch question import")  // API description
+    public ResponseEntity<byte[]> downloadTemplate() throws IOException {
+      byte[] template =  ExcelUtil.generateTemplate();
+      ResponseEntity<byte[]> responseEntity = ResponseEntity.ok()
+              .header("Content-Disposition", "attachment; filename=template.xlsx")
+              .contentType(MediaType.APPLICATION_OCTET_STREAM)
+              .body(template);
+      return responseEntity;
+    }
 
     /**
-     * 下载Excel导入模板
-     * @return Excel模板文件
+     * Preview the Excel file content (without persisting)
+     * @param file the Excel file
+     * @return the parsed question list
      */
-    @GetMapping("/template")  // 处理GET请求
-    @Operation(summary = "下载Excel导入模板", description = "下载题目批量导入的Excel模板文件")  // API描述
-    public ResponseEntity<byte[]> downloadTemplate() {
-      return null;
-    }
-    
-    /**
-     * 预览Excel文件内容（不入库）
-     * @param file Excel文件
-     * @return 解析出的题目列表
-     */
-    @PostMapping("/preview-excel")  // 处理POST请求
-    @Operation(summary = "预览Excel文件内容", description = "解析并预览Excel文件中的题目内容，不会导入到数据库")  // API描述
+    @PostMapping("/preview-excel")  // Handle POST requests
+    @Operation(summary = "Preview the Excel file content", description = "Parse and preview the question content in the Excel file, without importing it into the database")  // API description
     public Result<List<QuestionImportVo>> previewExcel(
-            @Parameter(description = "Excel文件，支持.xls和.xlsx格式") @RequestParam("file") MultipartFile file) {
-       return null;
+            @Parameter(description = "The Excel file, supporting .xls and .xlsx formats") @RequestParam("file") MultipartFile file) throws IOException {
+        List<QuestionImportVo> questionImportVos = questionService.previeExcel(file);
+        log.info("Preview the Excel file content, parsed {} questions", questionImportVos.size());
+        return Result.success(questionImportVos, "Excel file previewed successfully");
     }
-    
-    /**
-     * 从Excel文件批量导入题目
-     * @param file Excel文件
-     * @return 导入结果
-     */
-    @PostMapping("/import-excel")  // 处理POST请求
-    @Operation(summary = "从Excel文件批量导入题目", description = "解析Excel文件并将题目批量导入到数据库")  // API描述
-    public Result<String> importFromExcel(
-            @Parameter(description = "Excel文件，包含题目数据") @RequestParam("file") MultipartFile file) {
-      return null;
-    }
-    
-    /**
-     * 使用AI生成题目（预览，不入库）
-     * @param request AI生成请求参数
-     * @return 生成的题目列表
-     */
-    @PostMapping("/ai-generate")  // 处理POST请求
-    @Operation(summary = "AI智能生成题目", description = "使用AI技术根据指定主题和要求智能生成题目，支持预览后再决定是否导入")  // API描述
-    public Result<List<QuestionImportVo>> generateQuestionsByAi(
-            @RequestBody @Validated AiGenerateRequestVo request) {
 
-       return Result.error("AI生成题目失败");
-    }
-    
+
+
     /**
-     * 批量导入题目（通用接口，支持Excel导入或AI生成后的确认导入）
-     * @param questions 题目导入DTO列表
-     * @return 导入结果
+     * Generate questions using AI (preview, without persisting)
+     * @param request the AI generation request parameters
+     * @return the generated question list
      */
-    @PostMapping("/import-questions")  // 处理POST请求
-    @Operation(summary = "批量导入题目", description = "将题目列表批量导入到数据库，支持Excel解析后的导入或AI生成后的确认导入")  // API描述
+    @PostMapping("/ai-generate")  // Handle POST requests
+    @Operation(summary = "AI smart question generation", description = "Use AI to intelligently generate questions based on the specified topic and requirements, supporting a preview before deciding whether to import")  // API description
+    public Result<List<QuestionImportVo>> generateQuestionsByAi(
+            @RequestBody @Validated AiGenerateRequestVo request) throws InterruptedException {
+        List<QuestionImportVo> questionImportVos = questionService.aiGenerateQuestions(request);
+        log.info("Generate questions using AI, topic: {}, generated {} questions", request.getTopic(), questionImportVos.size());
+        return Result.success(questionImportVos);
+    }
+
+    /**
+     * Batch import questions (generic endpoint, supporting Excel import or confirmed import after AI generation)
+     * @param questions the list of question import DTOs
+     * @return the import result
+     */
+    @PostMapping("/import-questions")  // Handle POST requests
+    @Operation(summary = "Batch import questions", description = "Batch import a list of questions into the database, supporting import after Excel parsing or confirmed import after AI generation")  // API description
     public Result<String> importQuestions(@RequestBody List<QuestionImportVo> questions) {
 
-       return Result.error("批量导入题目失败!" );
+        String result = questionService.importQuestions(questions);
+        log.info("Batch import questions from the Excel file, result: {}", result);
+        return Result.success(result, "Excel file imported successfully");
 
     }
-    
+
     /**
-     * 验证题目数据
-     * @param questions 题目列表
-     * @return 验证结果
+     * Validate question data
+     * @param questions the question list
+     * @return the validation result
      */
-    @PostMapping("/validate")  // 处理POST请求
-    @Operation(summary = "验证题目数据", description = "验证题目数据的完整性和格式正确性，返回验证结果和错误信息")  // API描述
+    @PostMapping("/validate")  // Handle POST requests
+    @Operation(summary = "Validate question data", description = "Validate the completeness and format correctness of the question data, returning the validation result and error messages")  // API description
     public Result<String> validateQuestions(@RequestBody List<QuestionImportVo> questions) {
 
-        return Result.error("验证题目数据失败!");
+        return Result.error("Failed to validate the question data!");
     }
-    
+
     /**
-     * 验证单个题目数据
-     * @param question 题目数据
-     * @param index 题目序号
-     * @return 错误信息，如果为null表示验证通过
+     * Validate a single question's data
+     * @param question the question data
+     * @param index the question number
+     * @return the error message, or null if validation passes
      */
     private String validateSingleQuestion(QuestionImportVo question, int index) {
-        // 验证基本字段
+        // Validate the basic fields
         if (question.getTitle() == null || question.getTitle().trim().isEmpty()) {
-            return String.format("第%d题：题目内容不能为空", index);
+            return String.format("Question %d: the question content cannot be empty", index);
         }
-        
+
         if (question.getType() == null || question.getType().trim().isEmpty()) {
-            return String.format("第%d题：题目类型不能为空", index);
+            return String.format("Question %d: the question type cannot be empty", index);
         }
-        
+
         if (!"CHOICE".equals(question.getType()) && !"JUDGE".equals(question.getType()) && !"TEXT".equals(question.getType())) {
-            return String.format("第%d题：题目类型必须是CHOICE、JUDGE或TEXT", index);
+            return String.format("Question %d: the question type must be CHOICE, JUDGE, or TEXT", index);
         }
-        
-        // 验证选择题特有字段
+
+        // Validate fields specific to multiple choice questions
         if ("CHOICE".equals(question.getType())) {
             if (question.getChoices() == null || question.getChoices().isEmpty()) {
-                return String.format("第%d题：选择题必须有选项", index);
+                return String.format("Question %d: a multiple choice question must have options", index);
             }
-            
+
             if (question.getChoices().size() < 2) {
-                return String.format("第%d题：选择题至少需要2个选项", index);
+                return String.format("Question %d: a multiple choice question needs at least 2 options", index);
             }
-            
+
             boolean hasCorrectAnswer = question.getChoices().stream()
                     .anyMatch(choice -> choice.getIsCorrect() != null && choice.getIsCorrect());
-            
+
             if (!hasCorrectAnswer) {
-                return String.format("第%d题：选择题必须有正确答案", index);
+                return String.format("Question %d: a multiple choice question must have a correct answer", index);
             }
         } else {
-            // 判断题和简答题需要答案
+            // True/false and short answer questions require an answer
             if (question.getAnswer() == null || question.getAnswer().trim().isEmpty()) {
-                return String.format("第%d题：%s必须有答案", index, 
-                    "JUDGE".equals(question.getType()) ? "判断题" : "简答题");
+                return String.format("Question %d: a %s must have an answer", index,
+                    "JUDGE".equals(question.getType()) ? "true/false question" : "short answer question");
             }
         }
-        
-        return null; // 验证通过
+
+        return null; // Validation passed
     }
-} 
+}

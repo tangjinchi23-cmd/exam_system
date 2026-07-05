@@ -9,28 +9,28 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 试卷实体类
- * 对应数据库exams表
+ * Exam entity
+ * Corresponds to the database exams table
  */
 @Data
 @TableName("exams")
 public class Exam extends BaseEntity {
-    
-    private String name; // 试卷名称
-    
-    private String description; // 试卷描述
-    
-    private Integer duration; // 考试时长（分钟）
-    
-    @TableField("pass_score")
-    private Integer passScore; // 及格分数
-    
-    @TableField("total_score")
-    private Integer totalScore; // 总分
-    
-    @TableField("question_count")
-    private Integer questionCount; // 题目数量
-    
-    private String status; // 试卷状态：DRAFT(草稿)、PUBLISHED(已发布)、CLOSED(已关闭)
 
-} 
+    private String name; // Exam name
+
+    private String description; // Exam description
+
+    private Integer duration; // Exam duration (minutes)
+
+    @TableField("pass_score")
+    private Integer passScore; // Passing score
+
+    @TableField("total_score")
+    private Integer totalScore; // Total score
+
+    @TableField("question_count")
+    private Integer questionCount; // Number of questions
+
+    private String status; // Exam status: DRAFT, PUBLISHED (published), CLOSED (closed)
+
+}

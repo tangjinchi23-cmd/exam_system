@@ -1,11 +1,16 @@
 package com.atguigu.exam.service;
 
 
+import io.minio.MinioClient;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.multipart.MultipartFile;
+
 /**
- * 文件上传服务
- * 支持MinIO和本地文件存储两种方式
+ * File upload service
+ * Supports both MinIO and local file storage
  */
 
 public interface FileUploadService {
+    String uploadFile(String folder, MultipartFile file) throws Exception;
 
 } 

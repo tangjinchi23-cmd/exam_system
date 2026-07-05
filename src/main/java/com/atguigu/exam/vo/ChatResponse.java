@@ -6,7 +6,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * AI聊天响应Vo
+ * AI chat response Vo
  */
 @Data
 public class ChatResponse implements Serializable {
@@ -16,29 +16,29 @@ public class ChatResponse implements Serializable {
     private String id; // ID
 
     /**
-     * 对象类型
+     * Object type
      */
-    private String object; // 对象类型
+    private String object; // Object type
 
     /**
-     * 创建时间
+     * Creation time
      */
-    private long created; // 创建时间
+    private long created; // Creation time
 
     /**
-     * 模型名称
+     * Model name
      */
-    private String model; // 模型名称
+    private String model; // Model name
 
     /**
-     * 选项列表
+     * Choice list
      */
-    private List<ChatChoice> choices; // 选项列表
+    private List<ChatChoice> choices; // Choice list
 
     /**
-     * Token使用情况
+     * Token usage
      */
-    private Usage usage; // Token使用情况
+    private Usage usage; // Token usage
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
-} 
+    private static final long serialVersionUID = 1L; // Serialization version UID
+}

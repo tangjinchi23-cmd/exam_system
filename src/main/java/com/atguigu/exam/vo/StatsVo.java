@@ -4,38 +4,38 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 系统统计数据Vo - 用于首页数据展示
+ * System statistics Vo - used for home page data display
  */
 @Data
-@Schema(description = "系统统计数据")
+@Schema(description = "System statistics data")
 public class StatsVo {
-    
-    @Schema(description = "题目总数", 
+
+    @Schema(description = "Total number of questions",
             example = "150")
-    private Long questionCount;      // 题目总数
-    
-    @Schema(description = "用户总数", 
+    private Long questionCount;      // Total number of questions
+
+    @Schema(description = "Total number of users",
             example = "50")
-    private Long userCount;          // 用户总数
-    
-    @Schema(description = "考试总场次", 
+    private Long userCount;          // Total number of users
+
+    @Schema(description = "Total number of exam sessions",
             example = "25")
-    private Long examCount;          // 考试总场次
-    
-    @Schema(description = "今日考试次数", 
+    private Long examCount;          // Total number of exam sessions
+
+    @Schema(description = "Number of exams today",
             example = "5")
-    private Long todayExamCount;     // 今日考试次数
-    
-    @Schema(description = "分类总数", 
+    private Long todayExamCount;     // Number of exams today
+
+    @Schema(description = "Total number of categories",
             example = "8")
-    private Long categoryCount;      // 分类总数
-    
-    @Schema(description = "试卷总数", 
+    private Long categoryCount;      // Total number of categories
+
+    @Schema(description = "Total number of papers",
             example = "12")
-    private Long paperCount;         // 试卷总数
-    
+    private Long paperCount;         // Total number of papers
+
     public StatsVo() {
-        // 默认构造函数  // 初始化默认值
+        // Default constructor  // Initialize default values
         this.questionCount = 0L;
         this.userCount = 0L;
         this.examCount = 0L;
@@ -43,4 +43,4 @@ public class StatsVo {
         this.categoryCount = 0L;
         this.paperCount = 0L;
     }
-} 
+}

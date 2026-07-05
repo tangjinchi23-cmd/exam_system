@@ -7,22 +7,22 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 /**
- * 题目答案实体类 - 题目的标准答案信息
+ * Question answer entity - the standard answer information for a question
  */
 @Data
 @TableName("question_answers")
-@Schema(description = "题目答案信息")
+@Schema(description = "Question answer information")
 public class QuestionAnswer  extends BaseEntity{
 
-    @Schema(description = "关联的题目ID", 
+    @Schema(description = "The associated question ID",
             example = "1")
-    private Long questionId;  // 题目ID
-    
-    @Schema(description = "标准答案内容", 
-            example = "正确")
-    private String answer;  // 答案内容
-    
-    @Schema(description = "评分关键词，用于简答题AI评分", 
-            example = "面向对象,封装,继承,多态")
-    private String keywords;  // 关键词（用于简答题评分）
-} 
+    private Long questionId;  // Question ID
+
+    @Schema(description = "The standard answer content",
+            example = "Correct")
+    private String answer;  // Answer content
+
+    @Schema(description = "Grading keywords, used for AI grading of short answer questions",
+            example = "object-oriented,encapsulation,inheritance,polymorphism")
+    private String keywords;  // Keywords (used for grading short answer questions)
+}

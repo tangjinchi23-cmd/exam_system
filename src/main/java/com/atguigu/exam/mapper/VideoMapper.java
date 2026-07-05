@@ -10,18 +10,18 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 视频信息Mapper接口
- * 提供视频相关的复杂数据访问操作
+ * Video information Mapper interface
+ * Provides complex video-related data access operations
  */
 @Mapper
 public interface VideoMapper extends BaseMapper<Video> {
-    
+
     /**
-     * 分页查询已发布的视频列表（包含分类名称）
-     * @param page 分页对象
-     * @param categoryId 分类ID（可选）
-     * @param keyword 搜索关键字（可选）
-     * @return 视频分页结果
+     * Paginated query of the published video list (including the category name)
+     * @param page the pagination object
+     * @param categoryId the category ID (optional)
+     * @param keyword the search keyword (optional)
+     * @return the paginated video result
      */
     @Select("<script>" +
             "SELECT v.*, vc.name as category_name " +
@@ -35,17 +35,17 @@ public interface VideoMapper extends BaseMapper<Video> {
             "</if>" +
             "ORDER BY v.created_at DESC" +
             "</script>")
-    IPage<Video> getPublishedVideosPage(Page<?> page, 
-                                       @Param("categoryId") Long categoryId, 
+    IPage<Video> getPublishedVideosPage(Page<?> page,
+                                       @Param("categoryId") Long categoryId,
                                        @Param("keyword") String keyword);
-    
+
     /**
-     * 管理端分页查询视频列表（包含分类名称和审核管理员信息）
-     * @param page 分页对象
-     * @param status 状态筛选（可选）
-     * @param uploaderType 上传者类型筛选（可选）
-     * @param keyword 搜索关键字（可选）
-     * @return 视频分页结果
+     * Admin-side paginated query of the video list (including the category name and reviewing admin info)
+     * @param page the pagination object
+     * @param status the status filter (optional)
+     * @param uploaderType the uploader type filter (optional)
+     * @param keyword the search keyword (optional)
+     * @return the paginated video result
      */
     @Select("<script>" +
             "SELECT v.*, vc.name as category_name, u.real_name as audit_admin_name " +
@@ -65,11 +65,11 @@ public interface VideoMapper extends BaseMapper<Video> {
                                   @Param("status") Integer status,
                                   @Param("uploaderType") Integer uploaderType,
                                   @Param("keyword") String keyword);
-    
+
     /**
-     * 获取热门视频列表（按观看次数排序）
-     * @param limit 限制数量
-     * @return 热门视频列表
+     * Get the popular video list (sorted by view count)
+     * @param limit the maximum number to return
+     * @return the list of popular videos
      */
     @Select("SELECT v.*, vc.name as category_name " +
             "FROM videos v " +
@@ -78,11 +78,11 @@ public interface VideoMapper extends BaseMapper<Video> {
             "ORDER BY v.view_count DESC " +
             "LIMIT #{limit}")
     List<Video> getPopularVideos(@Param("limit") Integer limit);
-    
+
     /**
-     * 获取最新视频列表
-     * @param limit 限制数量
-     * @return 最新视频列表
+     * Get the latest video list
+     * @param limit the maximum number to return
+     * @return the list of latest videos
      */
     @Select("SELECT v.*, vc.name as category_name " +
             "FROM videos v " +
@@ -91,10 +91,10 @@ public interface VideoMapper extends BaseMapper<Video> {
             "ORDER BY v.created_at DESC " +
             "LIMIT #{limit}")
     List<Video> getLatestVideos(@Param("limit") Integer limit);
-    
+
     /**
-     * 获取视频统计信息
-     * @return 统计数据
+     * Get video statistics
+     * @return the statistics data
      */
     @Select("SELECT " +
             "COUNT(*) as total_count, " +
@@ -105,28 +105,28 @@ public interface VideoMapper extends BaseMapper<Video> {
             "COUNT(CASE WHEN uploader_type = 2 THEN 1 END) as admin_upload_count " +
             "FROM videos")
     Map<String, Object> getVideoStatistics();
-    
+
     /**
-     * 增加视频观看次数
-     * @param videoId 视频ID
-     * @return 更新行数
+     * Increment the video view count
+     * @param videoId the video ID
+     * @return the number of updated rows
      */
     @Update("UPDATE videos SET view_count = view_count + 1 WHERE id = #{videoId}")
     int incrementViewCount(@Param("videoId") Long videoId);
-    
+
     /**
-     * 增加视频点赞次数
-     * @param videoId 视频ID
-     * @return 更新行数
+     * Increment the video like count
+     * @param videoId the video ID
+     * @return the number of updated rows
      */
     @Update("UPDATE videos SET like_count = like_count + 1 WHERE id = #{videoId}")
     int incrementLikeCount(@Param("videoId") Long videoId);
-    
+
     /**
-     * 减少视频点赞次数
-     * @param videoId 视频ID
-     * @return 更新行数
+     * Decrement the video like count
+     * @param videoId the video ID
+     * @return the number of updated rows
      */
     @Update("UPDATE videos SET like_count = like_count - 1 WHERE id = #{videoId} AND like_count > 0")
     int decrementLikeCount(@Param("videoId") Long videoId);
-} 
+}

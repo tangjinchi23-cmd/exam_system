@@ -17,139 +17,139 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 用户端视频控制器
- * 处理用户端视频浏览、观看、点赞、投稿等功能
+ * User-side video controller
+ * Handles user-side video browsing, viewing, liking, submission, and more
  */
 @RestController
 @RequestMapping("/api/videos")
-@Tag(name = "视频管理(用户端)", description = "用户端视频相关操作，包括视频浏览、观看、点赞、投稿等功能")
+@Tag(name = "Video Management (User Side)", description = "User-side video-related operations, including video browsing, viewing, liking, submission, and more")
 public class VideoController {
 
     @Autowired
     private VideoService videoService;
 
     /**
-     * 分页获取已发布的视频列表
-     * @param page 页码，默认1
-     * @param size 每页大小，默认10
-     * @param categoryId 分类ID（可选）
-     * @param keyword 搜索关键字（可选）
-     * @param request HTTP请求对象
-     * @return 视频分页数据
+     * Paginated retrieval of the published video list
+     * @param page the page number, default 1
+     * @param size the page size, default 10
+     * @param categoryId the category ID (optional)
+     * @param keyword the search keyword (optional)
+     * @param request the HTTP request object
+     * @return the paginated video data
      */
     @GetMapping
-    @Operation(summary = "获取视频列表", description = "分页获取已发布的视频列表，支持按分类和关键字筛选")
+    @Operation(summary = "Get the video list", description = "Paginated retrieval of the published video list, supporting filtering by category and keyword")
     public Result<IPage<Video>> getVideos(
-            @Parameter(description = "页码，默认1") @RequestParam(defaultValue = "1") Integer page,
-            @Parameter(description = "每页大小，默认10") @RequestParam(defaultValue = "10") Integer size,
-            @Parameter(description = "分类ID") @RequestParam(required = false) Long categoryId,
-            @Parameter(description = "搜索关键字") @RequestParam(required = false) String keyword,
+            @Parameter(description = "The page number, default 1") @RequestParam(defaultValue = "1") Integer page,
+            @Parameter(description = "The page size, default 10") @RequestParam(defaultValue = "10") Integer size,
+            @Parameter(description = "Category ID") @RequestParam(required = false) Long categoryId,
+            @Parameter(description = "Search keyword") @RequestParam(required = false) String keyword,
             HttpServletRequest request) {
         IPage<Video> result = videoService.getPublishedVideos(page, size, categoryId, keyword, request);
         return Result.success(result);
     }
 
     /**
-     * 获取视频详情
-     * @param id 视频ID
-     * @param request HTTP请求对象
-     * @return 视频详情
+     * Get video details
+     * @param id the video ID
+     * @param request the HTTP request object
+     * @return the video details
      */
     @GetMapping("/{id}")
-    @Operation(summary = "获取视频详情", description = "根据视频ID获取详细信息，包含用户点赞状态")
+    @Operation(summary = "Get video details", description = "Get the detailed information by video ID, including the user's like status")
     public Result<Video> getVideoDetail(
-            @Parameter(description = "视频ID") @PathVariable Long id,
+            @Parameter(description = "Video ID") @PathVariable Long id,
             HttpServletRequest request) {
         Video video = videoService.getVideoDetail(id, request);
         return Result.success(video);
     }
 
     /**
-     * 获取热门视频列表
-     * @param limit 限制数量，默认10
-     * @return 热门视频列表
+     * Get the popular video list
+     * @param limit the maximum number, default 10
+     * @return the list of popular videos
      */
     @GetMapping("/popular")
-    @Operation(summary = "获取热门视频", description = "根据观看次数获取热门视频列表")
+    @Operation(summary = "Get popular videos", description = "Get the list of popular videos by view count")
     public Result<List<Video>> getPopularVideos(
-            @Parameter(description = "限制数量，默认10") @RequestParam(defaultValue = "10") Integer limit) {
+            @Parameter(description = "The maximum number, default 10") @RequestParam(defaultValue = "10") Integer limit) {
         List<Video> videos = videoService.getPopularVideos(limit);
         return Result.success(videos);
     }
 
     /**
-     * 获取最新视频列表
-     * @param limit 限制数量，默认10
-     * @return 最新视频列表
+     * Get the latest video list
+     * @param limit the maximum number, default 10
+     * @return the list of latest videos
      */
     @GetMapping("/latest")
-    @Operation(summary = "获取最新视频", description = "根据发布时间获取最新视频列表")
+    @Operation(summary = "Get the latest videos", description = "Get the list of latest videos by publish time")
     public Result<List<Video>> getLatestVideos(
-            @Parameter(description = "限制数量，默认10") @RequestParam(defaultValue = "10") Integer limit) {
+            @Parameter(description = "The maximum number, default 10") @RequestParam(defaultValue = "10") Integer limit) {
         List<Video> videos = videoService.getLatestVideos(limit);
         return Result.success(videos);
     }
 
     /**
-     * 记录视频观看
-     * @param videoId 视频ID
-     * @param viewDuration 观看时长（秒）
-     * @param request HTTP请求对象
-     * @return 操作结果
+     * Record a video view
+     * @param videoId the video ID
+     * @param viewDuration the view duration (seconds)
+     * @param request the HTTP request object
+     * @return the operation result
      */
     @PostMapping("/{videoId}/view")
-    @Operation(summary = "记录视频观看", description = "记录用户观看视频的行为和时长")
+    @Operation(summary = "Record a video view", description = "Record the user's video viewing behavior and duration")
     public Result<Void> recordVideoView(
-            @Parameter(description = "视频ID") @PathVariable Long videoId,
-            @Parameter(description = "观看时长（秒）") @RequestParam Integer viewDuration,
+            @Parameter(description = "Video ID") @PathVariable Long videoId,
+            @Parameter(description = "View duration (seconds)") @RequestParam Integer viewDuration,
             HttpServletRequest request) {
         videoService.recordVideoView(videoId, viewDuration, request);
         return Result.success(null);
     }
 
     /**
-     * 切换视频点赞状态
-     * @param videoId 视频ID
-     * @param request HTTP请求对象
-     * @return 点赞状态
+     * Toggle the video like status
+     * @param videoId the video ID
+     * @param request the HTTP request object
+     * @return the like status
      */
     @PostMapping("/{videoId}/like")
-    @Operation(summary = "切换点赞状态", description = "切换用户对视频的点赞状态，返回当前状态")
+    @Operation(summary = "Toggle the like status", description = "Toggle the user's like status for a video and return the current status")
     public Result<Map<String, Object>> toggleVideoLike(
-            @Parameter(description = "视频ID") @PathVariable Long videoId,
+            @Parameter(description = "Video ID") @PathVariable Long videoId,
             HttpServletRequest request) {
         boolean isLiked = videoService.toggleVideoLike(videoId, request);
         return Result.success(Map.of(
             "isLiked", isLiked,
-            "message", isLiked ? "点赞成功" : "取消点赞成功"
+            "message", isLiked ? "Liked successfully" : "Like removed successfully"
         ));
     }
 
     /**
-     * 用户投稿视频
-     * @param title 视频标题
-     * @param description 视频描述
-     * @param categoryId 分类ID
-     * @param tags 标签
-     * @param uploaderName 上传者名称
-     * @param duration 视频时长（秒）
-     * @param videoFile 视频文件
-     * @param coverFile 封面文件（可选）
-     * @return 投稿结果
+     * User submits a video
+     * @param title the video title
+     * @param description the video description
+     * @param categoryId the category ID
+     * @param tags the tags
+     * @param uploaderName the uploader name
+     * @param duration the video duration (seconds)
+     * @param videoFile the video file
+     * @param coverFile the cover file (optional)
+     * @return the submission result
      */
     @PostMapping("/submit")
-    @Operation(summary = "用户投稿视频", description = "用户上传视频进行投稿，需要等待审核")
+    @Operation(summary = "User submits a video", description = "The user uploads a video for submission; it must wait for review")
     public Result<Map<String, Object>> submitVideo(
-            @Parameter(description = "视频标题") @RequestParam String title,
-            @Parameter(description = "视频描述") @RequestParam(required = false) String description,
-            @Parameter(description = "分类ID") @RequestParam Long categoryId,
-            @Parameter(description = "标签") @RequestParam(required = false) String tags,
-            @Parameter(description = "上传者名称") @RequestParam String uploaderName,
-            @Parameter(description = "视频时长（秒）") @RequestParam Integer duration,
-            @Parameter(description = "视频文件") @RequestParam MultipartFile videoFile,
-            @Parameter(description = "封面文件") @RequestParam(required = false) MultipartFile coverFile) {
-        
-        // 构建视频对象
+            @Parameter(description = "Video title") @RequestParam String title,
+            @Parameter(description = "Video description") @RequestParam(required = false) String description,
+            @Parameter(description = "Category ID") @RequestParam Long categoryId,
+            @Parameter(description = "Tags") @RequestParam(required = false) String tags,
+            @Parameter(description = "Uploader name") @RequestParam String uploaderName,
+            @Parameter(description = "Video duration (seconds)") @RequestParam Integer duration,
+            @Parameter(description = "Video file") @RequestParam MultipartFile videoFile,
+            @Parameter(description = "Cover file") @RequestParam(required = false) MultipartFile coverFile) {
+
+        // Build the video object
         Video video = new Video();
         video.setTitle(title);
         video.setDescription(description);
@@ -157,8 +157,8 @@ public class VideoController {
         video.setTags(tags);
         video.setUploaderName(uploaderName);
         video.setDuration(duration);
-        
+
         Map<String, Object> result = videoService.submitVideo(video, videoFile, coverFile);
         return Result.success(result);
     }
-} 
+}

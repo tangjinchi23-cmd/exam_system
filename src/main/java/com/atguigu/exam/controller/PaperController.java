@@ -5,105 +5,135 @@ import com.atguigu.exam.entity.Paper;
 import com.atguigu.exam.service.PaperService;
 import com.atguigu.exam.vo.AiPaperVo;
 import com.atguigu.exam.vo.PaperVo;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.util.StringUtils;
+
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 /**
- * 试卷控制器 - 处理试卷管理相关的HTTP请求
- * 包括试卷的CRUD操作、AI智能组卷、状态管理等功能
+ * Paper controller - handles HTTP requests related to paper management
+ * Includes CRUD of papers, AI smart paper composition, status management, and more
  */
-@RestController  // REST控制器，返回JSON数据
-@RequestMapping("/api/papers")  // 试卷API路径前缀
-@Tag(name = "试卷管理", description = "试卷相关操作，包括创建、查询、更新、删除，以及AI智能组卷功能")  // Swagger API分组
+@CrossOrigin
+@Slf4j
+@RestController  // REST controller, returns JSON data
+@RequestMapping("/api/papers")  // Paper API path prefix
+@Tag(name = "Paper Management", description = "Paper-related operations, including create, query, update, delete, and the AI smart paper composition feature")  // Swagger API group
 public class PaperController {
 
-
+    @Autowired
+    private PaperService paperService;
 
     /**
-     * 获取所有试卷列表（支持模糊搜索和状态筛选）
+     * Get the list of all papers (supports fuzzy search and status filtering)
      */
-    @GetMapping("/list")  // 处理GET请求
-    @Operation(summary = "获取试卷列表", description = "支持按名称模糊搜索和状态筛选的试卷列表查询")  // API描述
-    public Result<java.util.List<Paper>> listPapers(
-            @Parameter(description = "试卷名称，支持模糊查询") @RequestParam(required = false) String name,
-            @Parameter(description = "试卷状态，可选值：DRAFT/PUBLISHED/STOPPED") @RequestParam(required = false) String status) {
+    @GetMapping("/list")
+    @Operation(summary = "Get the paper list", description = "Paper list query supporting fuzzy search by name and status filtering")
+    public Result<List<Paper>> listPapers(
+            @RequestParam(required = false) String name,
+            @RequestParam(required = false) String status) {
 
-        return Result.success(null);
+        LambdaQueryWrapper<Paper> queryWrapper = new LambdaQueryWrapper<>();
+
+        queryWrapper
+                .eq(status != null, Paper::getStatus, status)
+                .like(name != null && !name.trim().isEmpty(), Paper::getName, name)
+                .orderByDesc(Paper::getCreateTime);
+
+        List<Paper> papers = paperService.list(queryWrapper);
+
+        log.info("Query the paper list, parameters: name={}, status={}, result count={}", name, status, papers.size());
+
+        return Result.success(papers);
     }
 
     /**
-     * 手动创建试卷
+     * Manually create a paper
      */
-    @PostMapping  // 处理POST请求
-    @Operation(summary = "手动创建试卷", description = "通过手动选择题目的方式创建试卷")  // API描述
+    @PostMapping  // Handle POST requests
+    @Operation(summary = "Manually create a paper", description = "Create a paper by manually selecting questions")  // API description
     public Result<Paper> createPaper(@RequestBody PaperVo paperVo) {
-
-        return Result.success(null, "试卷创建成功");
+        Paper paper = paperService.cratePaper(paperVo);
+        return Result.success(paper, "Paper created successfully");
     }
 
     /**
-     * 更新试卷
-     * @param id 试卷ID
-     * @param paperVo 试卷更新数据
-     * @return 操作结果
+     * Update a paper
+     * @param id the paper ID
+     * @param paperVo the paper update data
+     * @return the operation result
      */
-    @PutMapping("/{id}")  // 处理PUT请求
-    @Operation(summary = "更新试卷信息", description = "更新试卷的基本信息和题目配置")  // API描述
+    @PutMapping("/{id}")  // Handle PUT requests
+    @Operation(summary = "Update paper information", description = "Update the basic information and question configuration of a paper")  // API description
     public Result<Paper> updatePaper(
-            @Parameter(description = "试卷ID") @PathVariable Integer id, 
+            @Parameter(description = "Paper ID") @PathVariable Integer id,
             @RequestBody PaperVo paperVo) {
-        return Result.success(null, "试卷更新成功");
+        Paper paper = paperService.updatePaper(id,paperVo);
+        log.info("Update paper - ID: {}, new name: {}", id, paperVo.getName());
+        return Result.success(paper, "Paper updated successfully");
     }
 
     /**
-     * AI智能组卷（新版）
-     * @param aiPaperVo 包含试卷信息和组卷规则的数据
-     * @return 创建好的试卷
+     * AI smart paper composition (new version)
+     * @param aiPaperVo the data containing the paper information and composition rules
+     * @return the created paper
      */
-    @PostMapping("/ai")  // 处理POST请求
-    @Operation(summary = "AI智能组卷", description = "基于设定的规则（题型分布、难度配比等）使用AI自动生成试卷")  // API描述
+    @PostMapping("/ai")  // Handle POST requests
+    @Operation(summary = "AI smart paper composition", description = "Use AI to automatically generate a paper based on the configured rules (question type distribution, difficulty ratio, etc.)")  // API description
     public Result<Paper> createPaperWithAI(@RequestBody AiPaperVo aiPaperVo) {
-        return Result.success(null, "AI智能组卷成功");
+        Paper paper =   paperService.aicreatePaper(aiPaperVo);
+        log.info("AI smart paper composition - paper name: {}", aiPaperVo.getName());
+        return Result.success(paper, "AI smart paper composition succeeded");
     }
 
     /**
-     * 获取试卷详情（包含题目）
+     * Get paper details (including questions)
      */
-    @GetMapping("/{id}")  // 处理GET请求
-    @Operation(summary = "获取试卷详情", description = "获取试卷的详细信息，包括试卷基本信息和包含的所有题目")  // API描述
-    public Result<Paper> getPaperById(@Parameter(description = "试卷ID") @PathVariable Integer id) {
-        return Result.success(null);
+    @GetMapping("/{id}")  // Handle GET requests
+    @Operation(summary = "Get paper details", description = "Get the detailed information of a paper, including the paper's basic information and all its questions")  // API description
+    public Result<Paper> getPaperById(@Parameter(description = "Paper ID") @PathVariable Integer id) {
+        Paper paper = paperService.getPaperById(id);
+        return Result.success(paper);
     }
 
     /**
-     * 更新试卷状态（发布/停止）
-     * @param id 试卷ID
-     * @param status 新的状态
-     * @return 操作结果
+     * Update the paper status (publish/stop)
+     * @param id the paper ID
+     * @param status the new status
+     * @return the operation result
      */
-    @PostMapping("/{id}/status")  // 处理POST请求
-    @Operation(summary = "更新试卷状态", description = "修改试卷状态：发布试卷供学生考试或停止试卷禁止考试")  // API描述
+    @PostMapping("/{id}/status")  // Handle POST requests
+    @Operation(summary = "Update the paper status", description = "Modify the paper status: publish the paper for students to take, or stop the paper to prevent taking it")  // API description
     public Result<Void> updatePaperStatus(
-            @Parameter(description = "试卷ID") @PathVariable Integer id, 
-            @Parameter(description = "新的状态，可选值：PUBLISHED/STOPPED") @RequestParam String status) {
-        return Result.success(null, "状态更新成功");
+            @Parameter(description = "Paper ID") @PathVariable Integer id,
+            @Parameter(description = "The new status, possible values: PUBLISHED/STOPPED") @RequestParam String status) {
+        LambdaUpdateWrapper<Paper> updateWrapper = new LambdaUpdateWrapper<>();
+        updateWrapper.eq(Paper::getId, id);
+        updateWrapper.set(Paper::getStatus, status);
+        paperService.update(updateWrapper);
+        log.info("Update paper status - ID: {}, new status: {}", id, status);
+        return Result.success(null, "Status updated successfully");
     }
 
     /**
-     * 删除试卷
-     * @param id 试卷ID
-     * @return 操作结果
+     * Delete a paper
+     * @param id the paper ID
+     * @return the operation result
      */
-    @DeleteMapping("/{id}")  // 处理DELETE请求
-    @Operation(summary = "删除试卷", description = "删除指定的试卷，注意：已发布的试卷不能删除")  // API描述
-    public Result<Void> deletePaper(@Parameter(description = "试卷ID") @PathVariable Integer id) {
-        // 检查试卷是否存在  // 验证试卷存在性
-
-        return Result.error("试卷删除失败");
+    @DeleteMapping("/{id}")  // Handle DELETE requests
+    @Operation(summary = "Delete a paper", description = "Delete the specified paper. Note: published papers cannot be deleted")  // API description
+    public Result<Void> deletePaper(@Parameter(description = "Paper ID") @PathVariable Integer id) {
+        // Check whether the paper exists  // Verify the paper's existence
+        paperService.removePaper(id);
+        log.info("Delete paper - ID: {}", id);
+        return Result.success(null, "Paper deleted successfully");
     }
-} 
+}

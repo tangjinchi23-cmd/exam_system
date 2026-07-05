@@ -26,8 +26,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 视频Service实现类
- * 提供视频管理的完整业务逻辑实现
+ * Video Service implementation class
+ * Provides the complete business logic implementation for video management
  */
 @Service
 public class VideoServiceImpl implements VideoService {
@@ -51,18 +51,18 @@ public class VideoServiceImpl implements VideoService {
     public IPage<Video> getPublishedVideos(Integer page, Integer size, Long categoryId, String keyword, HttpServletRequest request) {
         Page<Video> pageObj = new Page<>(page, size);
         IPage<Video> result = videoMapper.getPublishedVideosPage(pageObj, categoryId, keyword);
-        
-        // 如果有IP，填充点赞状态
+
+        // If there is an IP, fill in the like status
         if (request != null) {
             String userIp = IpUtils.getClientIp(request);
             result.getRecords().forEach(video -> {
                 boolean isLiked = videoLikeMapper.isLikedByIp(video.getId(), userIp);
                 video.setIsLiked(isLiked);
-                // 格式化时长和文件大小
+                // Format the duration and file size
                 formatVideoInfo(video);
             });
         }
-        
+
         return result;
     }
 
@@ -70,36 +70,36 @@ public class VideoServiceImpl implements VideoService {
     public Video getVideoDetail(Long id, HttpServletRequest request) {
         Video video = videoMapper.selectById(id);
         if (video == null) {
-            throw new RuntimeException("视频不存在");
+            throw new RuntimeException("The video does not exist");
         }
-        
-        // 只有已发布的视频才能查看详情
+
+        // Only published videos can have their details viewed
         if (video.getStatus() != Video.STATUS_PUBLISHED) {
-            throw new RuntimeException("视频未发布或已下架");
+            throw new RuntimeException("The video is not published or has been taken offline");
         }
-        
-        // 获取分类名称并赋值
+
+        // Get the category name and assign it
         if (video.getCategoryId() != null) {
-            VideoCategory category = videoCategoryMapper.selectById(video.getCategoryId()); // 查询分类信息
+            VideoCategory category = videoCategoryMapper.selectById(video.getCategoryId()); // Query the category information
             if (category != null) {
-                video.setCategoryName(category.getName()); // 设置分类名称
+                video.setCategoryName(category.getName()); // Set the category name
             } else {
-                video.setCategoryName("未分类"); // 分类不存在时显示未分类
+                video.setCategoryName("Uncategorized"); // Show "Uncategorized" when the category does not exist
             }
         } else {
-            video.setCategoryName("未分类"); // 没有分类ID时显示未分类
+            video.setCategoryName("Uncategorized"); // Show "Uncategorized" when there is no category ID
         }
-        
-        // 如果有IP，填充点赞状态
+
+        // If there is an IP, fill in the like status
         if (request != null) {
             String userIp = IpUtils.getClientIp(request);
             boolean isLiked = videoLikeMapper.isLikedByIp(id, userIp);
             video.setIsLiked(isLiked);
         }
-        
-        // 格式化信息
+
+        // Format the information
         formatVideoInfo(video);
-        
+
         return video;
     }
 
@@ -121,21 +121,21 @@ public class VideoServiceImpl implements VideoService {
     @Transactional
     public void recordVideoView(Long videoId, Integer viewDuration, HttpServletRequest request) {
         if (request == null) return;
-        
+
         String userIp = IpUtils.getClientIp(request);
         String userAgent = request.getHeader("User-Agent");
-        
-        // 创建观看记录
+
+        // Create a view record
         VideoView videoView = new VideoView();
         videoView.setVideoId(videoId);
         videoView.setUserIp(userIp);
         videoView.setUserAgent(userAgent);
         videoView.setViewDuration(viewDuration);
         videoView.setCreatedAt(LocalDateTime.now());
-        
+
         videoViewMapper.insert(videoView);
-        
-        // 增加视频观看次数
+
+        // Increment the video view count
         videoMapper.incrementViewCount(videoId);
     }
 
@@ -143,35 +143,35 @@ public class VideoServiceImpl implements VideoService {
     @Transactional
     public boolean toggleVideoLike(Long videoId, HttpServletRequest request) {
         if (request == null) {
-            throw new RuntimeException("请求信息为空");
+            throw new RuntimeException("The request information is empty");
         }
-        
+
         String userIp = IpUtils.getClientIp(request);
         String userAgent = request.getHeader("User-Agent");
-        
-        // 检查是否已点赞
+
+        // Check whether it has already been liked
         boolean isLiked = videoLikeMapper.isLikedByIp(videoId, userIp);
-        
+
         if (isLiked) {
-            // 取消点赞
+            // Remove the like
             videoLikeMapper.delete(
                 new LambdaQueryWrapper<VideoLike>()
                     .eq(VideoLike::getVideoId, videoId)
                     .eq(VideoLike::getUserIp, userIp)
             );
-            // 减少点赞数
+            // Decrement the like count
             videoMapper.decrementLikeCount(videoId);
             return false;
         } else {
-            // 添加点赞
+            // Add a like
             VideoLike videoLike = new VideoLike();
             videoLike.setVideoId(videoId);
             videoLike.setUserIp(userIp);
             videoLike.setUserAgent(userAgent);
             videoLike.setCreatedAt(LocalDateTime.now());
-            
+
             videoLikeMapper.insert(videoLike);
-            // 增加点赞数
+            // Increment the like count
             videoMapper.incrementLikeCount(videoId);
             return true;
         }
@@ -181,44 +181,44 @@ public class VideoServiceImpl implements VideoService {
     @Transactional
     public Map<String, Object> submitVideo(Video video, MultipartFile videoFile, MultipartFile coverFile) {
         Map<String, Object> result = new HashMap<>();
-        
+
         if (videoFile == null || videoFile.isEmpty()) {
-            throw new RuntimeException("视频文件不能为空");
+            throw new RuntimeException("The video file cannot be empty");
         }
-        
+
         try {
-            // 上传视频文件
-            Map<String, Object> videoUploadResult = null; //todo: 文件上传以后开放即可！
+            // Upload the video file
+            Map<String, Object> videoUploadResult = null; //todo: enable once file upload is implemented!
                     // fileUploadService.uploadFile(videoFile, "videos/original/");
             video.setFileUrl(videoUploadResult.get("url").toString());
             video.setFileSize(videoFile.getSize());
-            
-            // 上传封面文件（可选）
+
+            // Upload the cover file (optional)
             if (coverFile != null && !coverFile.isEmpty()) {
-                Map<String, Object> coverUploadResult = null; //todo： 文件上传以后开放即可
+                Map<String, Object> coverUploadResult = null; //todo: enable once file upload is implemented
                         // fileUploadService.uploadFile(coverFile, "videos/covers/");
                 video.setCoverUrl(coverUploadResult.get("url").toString());
             }
-            
-            // 设置用户投稿默认值
+
+            // Set the default values for a user submission
             video.setUploaderType(Video.UPLOADER_TYPE_USER);
-            video.setStatus(Video.STATUS_PENDING); // 待审核
+            video.setStatus(Video.STATUS_PENDING); // Pending review
             video.setViewCount(0L);
             video.setLikeCount(0L);
             video.setCreatedAt(LocalDateTime.now());
             video.setUpdatedAt(LocalDateTime.now());
-            
-            // 保存视频信息
+
+            // Save the video information
             videoMapper.insert(video);
-            
+
             result.put("success", true);
-            result.put("message", "视频投稿成功，请等待审核");
+            result.put("message", "Video submitted successfully; please wait for review");
             result.put("videoId", video.getId());
-            
+
         } catch (Exception e) {
-            throw new RuntimeException("视频上传失败：" + e.getMessage());
+            throw new RuntimeException("Video upload failed: " + e.getMessage());
         }
-        
+
         return result;
     }
 
@@ -226,13 +226,13 @@ public class VideoServiceImpl implements VideoService {
     public IPage<Video> getVideosForAdmin(Integer page, Integer size, Integer status, Integer uploaderType, String keyword) {
         Page<Video> pageObj = new Page<>(page, size);
         IPage<Video> result = videoMapper.getVideosForAdmin(pageObj, status, uploaderType, keyword);
-        
-        // 格式化视频信息
+
+        // Format the video information
         result.getRecords().forEach(video -> {
             formatVideoInfo(video);
             formatVideoStatus(video);
         });
-        
+
         return result;
     }
 
@@ -240,47 +240,47 @@ public class VideoServiceImpl implements VideoService {
     @Transactional
     public Map<String, Object> uploadVideoByAdmin(Video video, MultipartFile videoFile, MultipartFile coverFile, Long adminId) {
         Map<String, Object> result = new HashMap<>();
-        
+
         if (videoFile == null || videoFile.isEmpty()) {
-            throw new RuntimeException("视频文件不能为空");
+            throw new RuntimeException("The video file cannot be empty");
         }
-        
+
         try {
-            // 上传视频文件 todo: 文件上传实现以后开放即可！
+            // Upload the video file todo: enable once the file upload implementation is done!
             Map<String, Object> videoUploadResult = null;
                     //fileUploadService.uploadFile(videoFile, "videos/original/");
             video.setFileUrl(videoUploadResult.get("url").toString());
             video.setFileSize(videoFile.getSize());
-            
-            // 上传封面文件（可选）
+
+            // Upload the cover file (optional)
             if (coverFile != null && !coverFile.isEmpty()) {
                 Map<String, Object> coverUploadResult = null;
                        // fileUploadService.uploadFile(coverFile, "videos/covers/");
                 video.setCoverUrl(coverUploadResult.get("url").toString());
             }
-            
-            // 设置管理员上传默认值
+
+            // Set the default values for an admin upload
             video.setUploaderType(Video.UPLOADER_TYPE_ADMIN);
             video.setAdminId(adminId);
-            video.setStatus(Video.STATUS_PUBLISHED); // 管理员上传直接发布
+            video.setStatus(Video.STATUS_PUBLISHED); // Admin uploads are published directly
             video.setAuditAdminId(adminId);
             video.setAuditTime(LocalDateTime.now());
             video.setViewCount(0L);
             video.setLikeCount(0L);
             video.setCreatedAt(LocalDateTime.now());
             video.setUpdatedAt(LocalDateTime.now());
-            
-            // 保存视频信息
+
+            // Save the video information
             videoMapper.insert(video);
-            
+
             result.put("success", true);
-            result.put("message", "视频上传成功");
+            result.put("message", "Video uploaded successfully");
             result.put("videoId", video.getId());
-            
+
         } catch (Exception e) {
-            throw new RuntimeException("视频上传失败：" + e.getMessage());
+            throw new RuntimeException("Video upload failed: " + e.getMessage());
         }
-        
+
         return result;
     }
 
@@ -289,24 +289,24 @@ public class VideoServiceImpl implements VideoService {
     public void auditVideo(Long videoId, Integer status, String reason, Long adminId) {
         Video video = videoMapper.selectById(videoId);
         if (video == null) {
-            throw new RuntimeException("视频不存在");
+            throw new RuntimeException("The video does not exist");
         }
-        
+
         if (video.getStatus() != Video.STATUS_PENDING) {
-            throw new RuntimeException("只能审核待审核状态的视频");
+            throw new RuntimeException("Only videos in the pending-review status can be reviewed");
         }
-        
+
         if (status == Video.STATUS_REJECTED && (reason == null || reason.trim().isEmpty())) {
-            throw new RuntimeException("拒绝审核时必须填写拒绝原因");
+            throw new RuntimeException("A rejection reason must be provided when rejecting");
         }
-        
-        // 更新审核信息
+
+        // Update the review information
         video.setStatus(status);
         video.setAuditAdminId(adminId);
         video.setAuditTime(LocalDateTime.now());
         video.setAuditReason(reason);
         video.setUpdatedAt(LocalDateTime.now());
-        
+
         videoMapper.updateById(video);
     }
 
@@ -315,18 +315,18 @@ public class VideoServiceImpl implements VideoService {
     public void offlineVideo(Long videoId, Long adminId) {
         Video video = videoMapper.selectById(videoId);
         if (video == null) {
-            throw new RuntimeException("视频不存在");
+            throw new RuntimeException("The video does not exist");
         }
-        
+
         if (video.getStatus() != Video.STATUS_PUBLISHED) {
-            throw new RuntimeException("只能下架已发布的视频");
+            throw new RuntimeException("Only published videos can be taken offline");
         }
-        
+
         video.setStatus(Video.STATUS_OFFLINE);
         video.setAuditAdminId(adminId);
         video.setAuditTime(LocalDateTime.now());
         video.setUpdatedAt(LocalDateTime.now());
-        
+
         videoMapper.updateById(video);
     }
 
@@ -335,17 +335,17 @@ public class VideoServiceImpl implements VideoService {
     public void deleteVideo(Long videoId) {
         Video video = videoMapper.selectById(videoId);
         if (video == null) {
-            throw new RuntimeException("视频不存在");
+            throw new RuntimeException("The video does not exist");
         }
-        
-        // 删除相关数据
+
+        // Delete related data
         videoLikeMapper.delete(new LambdaQueryWrapper<VideoLike>().eq(VideoLike::getVideoId, videoId));
         videoViewMapper.delete(new LambdaQueryWrapper<VideoView>().eq(VideoView::getVideoId, videoId));
-        
-        // 删除视频记录
+
+        // Delete the video record
         videoMapper.deleteById(videoId);
-        
-        // TODO: 删除文件存储中的视频文件和封面文件
+
+        // TODO: delete the video file and cover file from file storage
     }
 
     @Override
@@ -356,72 +356,72 @@ public class VideoServiceImpl implements VideoService {
     @Override
     public Map<String, Object> getVideoDetailStats(Long videoId, Integer days) {
         Map<String, Object> stats = new HashMap<>();
-        
-        // 基本统计
+
+        // Basic statistics
         Long viewCount = videoViewMapper.getViewCountByVideoId(videoId);
         Long likeCount = videoLikeMapper.getLikeCountByVideoId(videoId);
         Double avgDuration = videoViewMapper.getAverageViewDuration(videoId);
-        
+
         stats.put("viewCount", viewCount);
         stats.put("likeCount", likeCount);
         stats.put("averageViewDuration", avgDuration);
-        
-        // 按日期统计
+
+        // Statistics by date
         List<Map<String, Object>> dailyStats = videoViewMapper.getViewStatsByDate(videoId, days);
         stats.put("dailyViewStats", dailyStats);
-        
+
         return stats;
     }
 
     /**
-     * 格式化视频信息
+     * Format the video information
      */
     private void formatVideoInfo(Video video) {
-        // 格式化时长
+        // Format the duration
         if (video.getDuration() != null) {
             int minutes = video.getDuration() / 60;
             int seconds = video.getDuration() % 60;
             video.setDurationText(String.format("%02d:%02d", minutes, seconds));
         }
-        
-        // 格式化文件大小
+
+        // Format the file size
         if (video.getFileSize() != null) {
             video.setFileSizeText(formatFileSize(video.getFileSize()));
         }
     }
 
     /**
-     * 格式化视频状态信息
+     * Format the video status information
      */
     private void formatVideoStatus(Video video) {
-        // 上传者类型文本
+        // Uploader type text
         if (video.getUploaderType() == Video.UPLOADER_TYPE_USER) {
-            video.setUploaderTypeText("用户投稿");
+            video.setUploaderTypeText("User submission");
         } else if (video.getUploaderType() == Video.UPLOADER_TYPE_ADMIN) {
-            video.setUploaderTypeText("管理员上传");
+            video.setUploaderTypeText("Admin upload");
         }
-        
-        // 状态文本
+
+        // Status text
         switch (video.getStatus()) {
             case 0:
-                video.setStatusText("待审核");
+                video.setStatusText("Pending review");
                 break;
             case 1:
-                video.setStatusText("已发布");
+                video.setStatusText("Published");
                 break;
             case 2:
-                video.setStatusText("已拒绝");
+                video.setStatusText("Rejected");
                 break;
             case 3:
-                video.setStatusText("已下架");
+                video.setStatusText("Taken offline");
                 break;
             default:
-                video.setStatusText("未知状态");
+                video.setStatusText("Unknown status");
         }
     }
 
     /**
-     * 格式化文件大小
+     * Format the file size
      */
     private String formatFileSize(Long size) {
         if (size < 1024) {
@@ -434,4 +434,4 @@ public class VideoServiceImpl implements VideoService {
             return String.format("%.1fGB", size / (1024.0 * 1024 * 1024));
         }
     }
-} 
+}

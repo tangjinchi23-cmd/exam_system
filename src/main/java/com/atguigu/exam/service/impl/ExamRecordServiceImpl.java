@@ -10,8 +10,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 /**
- * 考试记录Service实现类
- * 实现考试记录相关的业务逻辑
+ * Exam record Service implementation class
+ * Implements the business logic related to exam records
  */
 @Service
 public class ExamRecordServiceImpl extends ServiceImpl<ExamRecordMapper, ExamRecord> implements ExamRecordService {

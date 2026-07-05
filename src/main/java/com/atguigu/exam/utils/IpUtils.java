@@ -3,15 +3,15 @@ package com.atguigu.exam.utils;
 import jakarta.servlet.http.HttpServletRequest;
 
 /**
- * IP工具类
- * 用于获取客户端真实IP地址
+ * IP utility class
+ * Used to obtain the client's real IP address
  */
 public class IpUtils {
 
     /**
-     * 获取客户端真实IP地址
-     * @param request HTTP请求对象
-     * @return 客户端IP地址
+     * Get the client's real IP address
+     * @param request the HTTP request object
+     * @return the client's IP address
      */
     public static String getClientIp(HttpServletRequest request) {
         if (request == null) {
@@ -35,12 +35,12 @@ public class IpUtils {
             ip = request.getRemoteAddr();
         }
         
-        // 如果通过了多级反向代理，X-Forwarded-For的值并不止一个，而是一串IP值
+        // If the request passed through multiple reverse proxies, X-Forwarded-For contains more than one value: a chain of IPs
         if (ip != null && ip.contains(",")) {
             ip = ip.split(",")[0].trim();
         }
-        
-        // 本地访问
+
+        // Local access
         if ("0:0:0:0:0:0:0:1".equals(ip) || "127.0.0.1".equals(ip)) {
             ip = "127.0.0.1";
         }
@@ -49,16 +49,16 @@ public class IpUtils {
     }
     
     /**
-     * 检查IP地址是否为内网IP
-     * @param ip IP地址
-     * @return 是否为内网IP
+     * Check whether the IP address is an internal (private) IP
+     * @param ip the IP address
+     * @return whether it is an internal IP
      */
     public static boolean isInternalIp(String ip) {
         if (ip == null || ip.trim().isEmpty()) {
             return false;
         }
-        
-        // 本地回环地址
+
+        // Loopback address
         if ("127.0.0.1".equals(ip) || "localhost".equals(ip)) {
             return true;
         }

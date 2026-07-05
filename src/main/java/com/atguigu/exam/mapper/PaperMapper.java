@@ -6,7 +6,7 @@ import org.apache.ibatis.annotations.Mapper;
 
 /**
 * @author 86158
-* @description 针对表【paper(试卷表)】的数据库操作Mapper
+* @description Database operation Mapper for the table [paper (paper table)]
 * @createDate 2025-06-20 22:37:43
 * @Entity com.exam.entity.Paper
 */

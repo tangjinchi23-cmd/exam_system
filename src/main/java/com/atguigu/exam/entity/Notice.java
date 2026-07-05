@@ -9,34 +9,34 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 公告实体类 - 系统公告信息
+ * Notice entity - system announcement information
  */
 @Data
 @TableName("notices")
-@Schema(description = "系统公告信息")
+@Schema(description = "System notice information")
 public class Notice extends BaseEntity {
 
-    
-    @Schema(description = "公告标题", 
-            example = "系统维护通知")
-    private String title; // 公告标题
-    
-    @Schema(description = "公告内容详情", 
-            example = "系统将于今晚22:00-24:00进行维护升级，期间无法访问，请合理安排考试时间...")
-    private String content; // 公告内容
-    
-    @Schema(description = "公告类型", 
-            example = "SYSTEM", 
-            allowableValues = {"SYSTEM", "FEATURE", "NOTICE"})
-    private String type; // 公告类型：SYSTEM(系统)、FEATURE(新功能)、NOTICE(通知)
-    
-    @Schema(description = "优先级级别", 
-            example = "1", 
-            allowableValues = {"0", "1", "2"})
-    private Integer priority; // 优先级：0-普通，1-重要，2-紧急
-    
-    @Schema(description = "是否启用显示", 
-            example = "true")
-    private Boolean isActive; // 是否启用
 
-} 
+    @Schema(description = "Notice title",
+            example = "System Maintenance Notice")
+    private String title; // Notice title
+
+    @Schema(description = "The detailed content of the notice",
+            example = "The system will undergo maintenance and upgrades tonight from 22:00 to 24:00, during which it will be inaccessible. Please schedule your exams accordingly...")
+    private String content; // Notice content
+
+    @Schema(description = "Notice type",
+            example = "SYSTEM",
+            allowableValues = {"SYSTEM", "FEATURE", "NOTICE"})
+    private String type; // Notice type: SYSTEM, FEATURE (new feature), NOTICE
+
+    @Schema(description = "Priority level",
+            example = "1",
+            allowableValues = {"0", "1", "2"})
+    private Integer priority; // Priority: 0 - normal, 1 - important, 2 - urgent
+
+    @Schema(description = "Whether display is enabled",
+            example = "true")
+    private Boolean isActive; // Whether enabled
+
+}

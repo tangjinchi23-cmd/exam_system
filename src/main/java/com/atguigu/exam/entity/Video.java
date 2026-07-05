@@ -11,120 +11,120 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 视频信息实体类
- * 管理视频的基本信息、上传信息、审核状态和统计数据
+ * Video information entity
+ * Manages the basic information, upload information, review status, and statistics of a video
  */
 @Data
 @TableName("videos")
-@Schema(description = "视频信息")
+@Schema(description = "Video information")
 public class Video {
-    
-    @Schema(description = "视频ID，唯一标识", example = "1")
+
+    @Schema(description = "Video ID, unique identifier", example = "1")
     @TableId(type = IdType.AUTO)
     private Long id;
-    
-    @Schema(description = "视频标题", example = "Java基础语法入门")
+
+    @Schema(description = "Video title", example = "Introduction to Java Basic Syntax")
     private String title;
-    
-    @Schema(description = "视频描述", example = "从零开始学习Java编程语言，掌握基本语法和编程思想")
+
+    @Schema(description = "Video description", example = "Learn the Java programming language from scratch and master basic syntax and programming concepts")
     private String description;
-    
-    @Schema(description = "分类ID", example = "11")
+
+    @Schema(description = "Category ID", example = "11")
     private Long categoryId;
-    
-    @Schema(description = "视频文件URL", example = "http://localhost:9000/videos/original/java-basic-syntax.mp4")
+
+    @Schema(description = "Video file URL", example = "http://localhost:9000/videos/original/java-basic-syntax.mp4")
     private String fileUrl;
-    
-    @Schema(description = "封面图片URL", example = "http://localhost:9000/videos/covers/java-basic-syntax.jpg")
+
+    @Schema(description = "Cover image URL", example = "http://localhost:9000/videos/covers/java-basic-syntax.jpg")
     private String coverUrl;
-    
-    @Schema(description = "视频时长（秒）", example = "1800")
+
+    @Schema(description = "Video duration (seconds)", example = "1800")
     private Integer duration;
-    
-    @Schema(description = "文件大小（字节）", example = "104857600")
+
+    @Schema(description = "File size (bytes)", example = "104857600")
     private Long fileSize;
-    
-    @Schema(description = "上传者名称", example = "技术讲师")
+
+    @Schema(description = "Uploader name", example = "Technical Instructor")
     private String uploaderName;
-    
-    @Schema(description = "上传者类型：1-用户投稿，2-管理员上传", example = "2")
+
+    @Schema(description = "Uploader type: 1 - user submission, 2 - admin upload", example = "2")
     private Integer uploaderType;
-    
-    @Schema(description = "上传用户ID（用户投稿时）", example = "123")
+
+    @Schema(description = "Uploading user ID (for user submissions)", example = "123")
     private Long userId;
-    
-    @Schema(description = "管理员ID（管理员上传时）", example = "1")
+
+    @Schema(description = "Admin ID (for admin uploads)", example = "1")
     private Long adminId;
-    
-    @Schema(description = "状态：0-待审核，1-已发布，2-已拒绝，3-已下架", example = "1")
+
+    @Schema(description = "Status: 0 - pending review, 1 - published, 2 - rejected, 3 - taken offline", example = "1")
     private Integer status;
-    
-    @Schema(description = "审核管理员ID", example = "1")
+
+    @Schema(description = "Reviewing admin ID", example = "1")
     private Long auditAdminId;
-    
-    @Schema(description = "审核时间")
+
+    @Schema(description = "Review time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime auditTime;
-    
-    @Schema(description = "审核原因（拒绝时）", example = "内容不符合平台规范")
+
+    @Schema(description = "Review reason (when rejected)", example = "Content does not comply with platform guidelines")
     private String auditReason;
-    
-    @Schema(description = "观看次数", example = "156")
+
+    @Schema(description = "View count", example = "156")
     private Long viewCount;
-    
-    @Schema(description = "点赞次数", example = "23")
+
+    @Schema(description = "Like count", example = "23")
     private Long likeCount;
-    
-    @Schema(description = "标签，逗号分隔", example = "Java,基础,语法,入门")
+
+    @Schema(description = "Tags, comma-separated", example = "Java,basics,syntax,introduction")
     private String tags;
-    
-    @Schema(description = "创建时间")
+
+    @Schema(description = "Creation time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
-    
-    @Schema(description = "更新时间")
+
+    @Schema(description = "Update time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
-    
-    // ========== 非数据库字段 ==========
-    
-    @Schema(description = "分类名称", example = "Java基础")
+
+    // ========== Non-database fields ==========
+
+    @Schema(description = "Category name", example = "Java Basics")
     @TableField(exist = false)
     private String categoryName;
-    
-    @Schema(description = "上传者类型文本", example = "管理员上传")
+
+    @Schema(description = "Uploader type text", example = "Admin upload")
     @TableField(exist = false)
     private String uploaderTypeText;
-    
-    @Schema(description = "状态文本", example = "已发布")
+
+    @Schema(description = "Status text", example = "Published")
     @TableField(exist = false)
     private String statusText;
-    
-    @Schema(description = "审核管理员名称", example = "管理员")
+
+    @Schema(description = "Reviewing admin name", example = "Administrator")
     @TableField(exist = false)
     private String auditAdminName;
-    
-    @Schema(description = "视频时长格式化文本", example = "30:00")
+
+    @Schema(description = "Formatted video duration text", example = "30:00")
     @TableField(exist = false)
     private String durationText;
-    
-    @Schema(description = "文件大小格式化文本", example = "100MB")
+
+    @Schema(description = "Formatted file size text", example = "100MB")
     @TableField(exist = false)
     private String fileSizeText;
-    
-    @Schema(description = "当前用户是否已点赞", example = "true")
+
+    @Schema(description = "Whether the current user has liked it", example = "true")
     @TableField(exist = false)
     private Boolean isLiked;
-    
-    // ========== 常量定义 ==========
-    
-    // 上传者类型
-    public static final int UPLOADER_TYPE_USER = 1; // 用户投稿
-    public static final int UPLOADER_TYPE_ADMIN = 2; // 管理员上传
-    
-    // 视频状态
-    public static final int STATUS_PENDING = 0; // 待审核
-    public static final int STATUS_PUBLISHED = 1; // 已发布
-    public static final int STATUS_REJECTED = 2; // 已拒绝
-    public static final int STATUS_OFFLINE = 3; // 已下架
-} 
+
+    // ========== Constant definitions ==========
+
+    // Uploader type
+    public static final int UPLOADER_TYPE_USER = 1; // User submission
+    public static final int UPLOADER_TYPE_ADMIN = 2; // Admin upload
+
+    // Video status
+    public static final int STATUS_PENDING = 0; // Pending review
+    public static final int STATUS_PUBLISHED = 1; // Published
+    public static final int STATUS_REJECTED = 2; // Rejected
+    public static final int STATUS_OFFLINE = 3; // Taken offline
+}

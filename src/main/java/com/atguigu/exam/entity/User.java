@@ -10,47 +10,47 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 /**
- * 用户实体类 - 系统用户信息模型
- * 
- * MyBatis Plus教学要点：
- * 1. @TableName注解：指定对应的数据库表名
- * 2. @TableId注解：标识主键字段，AUTO表示数据库自增
- * 3. @TableField注解：处理字段映射，特别是驼峰命名与下划线的转换
- * 4. @Data注解：Lombok自动生成getter/setter、toString等方法
- * 
- * 数据库设计：
- * - 对应表：users
- * - 主键：id（自增）
- * - 索引：username（唯一索引）
- * 
- * @author 智能学习平台开发团队
+ * User entity - the system user information model
+ *
+ * MyBatis Plus teaching points:
+ * 1. @TableName annotation: specifies the corresponding database table name
+ * 2. @TableId annotation: marks the primary key field; AUTO means database auto-increment
+ * 3. @TableField annotation: handles field mapping, especially the conversion between camelCase and snake_case
+ * 4. @Data annotation: Lombok automatically generates getter/setter, toString, and other methods
+ *
+ * Database design:
+ * - Corresponding table: users
+ * - Primary key: id (auto-increment)
+ * - Index: username (unique index)
+ *
+ * @author Smart Learning Platform Development Team
  * @version 1.0
  */
-@Data  // Lombok注解：自动生成getter、setter、toString、equals、hashCode方法
-@TableName("users")  // MyBatis Plus注解：指定对应的数据库表名
-@Schema(description = "用户信息")
+@Data  // Lombok annotation: automatically generates getter, setter, toString, equals, and hashCode methods
+@TableName("users")  // MyBatis Plus annotation: specifies the corresponding database table name
+@Schema(description = "User information")
 public class User extends BaseEntity {
-    
-    @Schema(description = "用户名，用于登录", 
+
+    @Schema(description = "Username, used for login",
             example = "admin")
     private String username;
-    
-    @Schema(description = "用户密码", 
+
+    @Schema(description = "User password",
             example = "******")
     private String password;
-    
-    @Schema(description = "用户真实姓名", 
-            example = "张三")
-    @TableField("real_name")  // 显式指定数据库字段名
+
+    @Schema(description = "User's real name",
+            example = "John Doe")
+    @TableField("real_name")  // Explicitly specify the database field name
     private String realName;
-    
-    @Schema(description = "用户角色", 
-            example = "ADMIN", 
+
+    @Schema(description = "User role",
+            example = "ADMIN",
             allowableValues = {"ADMIN", "TEACHER", "STUDENT"})
     private String role;
-    
-    @Schema(description = "用户状态", 
-            example = "ACTIVE", 
+
+    @Schema(description = "User status",
+            example = "ACTIVE",
             allowableValues = {"ACTIVE", "INACTIVE"})
     private String status;
-} 
+}

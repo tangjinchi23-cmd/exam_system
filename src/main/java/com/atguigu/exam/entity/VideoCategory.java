@@ -12,52 +12,52 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 视频分类实体类
- * 支持层级分类结构，用于组织视频内容
+ * Video category entity
+ * Supports a hierarchical category structure, used to organize video content
  */
 @Data
 @TableName("video_categories")
-@Schema(description = "视频分类信息")
+@Schema(description = "Video category information")
 public class VideoCategory {
-    
-    @Schema(description = "分类ID，唯一标识", example = "1")
+
+    @Schema(description = "Category ID, unique identifier", example = "1")
     @TableId(type = IdType.AUTO)
     private Long id;
-    
-    @Schema(description = "分类名称", example = "Java基础")
+
+    @Schema(description = "Category name", example = "Java Basics")
     private String name;
-    
-    @Schema(description = "分类描述", example = "Java编程语言基础知识讲解")
+
+    @Schema(description = "Category description", example = "Explanation of the basics of the Java programming language")
     private String description;
-    
-    @Schema(description = "父级分类ID，0为顶级分类", example = "0")
+
+    @Schema(description = "Parent category ID; 0 for a top-level category", example = "0")
     private Long parentId;
-    
-    @Schema(description = "排序权重，数字越小越靠前", example = "1")
+
+    @Schema(description = "Sort weight; the smaller the number, the higher it ranks", example = "1")
     private Integer sortOrder;
-    
-    @Schema(description = "状态：1-启用，0-禁用", example = "1")
+
+    @Schema(description = "Status: 1 - enabled, 0 - disabled", example = "1")
     private Integer status;
-    
-    @Schema(description = "创建时间")
+
+    @Schema(description = "Creation time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdAt;
-    
-    @Schema(description = "更新时间")
+
+    @Schema(description = "Update time")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime updatedAt;
-    
-    // ========== 非数据库字段 ==========
-    
-    @Schema(description = "子分类列表，用于构建分类树结构")
+
+    // ========== Non-database fields ==========
+
+    @Schema(description = "The list of child categories, used to build the category tree structure")
     @TableField(exist = false)
     private List<VideoCategory> children;
-    
-    @Schema(description = "该分类下的视频数量", example = "15")
+
+    @Schema(description = "The number of videos under this category", example = "15")
     @TableField(exist = false)
     private Long videoCount;
-    
-    @Schema(description = "父级分类名称", example = "编程技术")
+
+    @Schema(description = "Parent category name", example = "Programming Technology")
     @TableField(exist = false)
     private String parentName;
-} 
+}

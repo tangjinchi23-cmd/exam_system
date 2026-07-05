@@ -14,63 +14,63 @@ import org.springframework.web.multipart.MultipartFile;
 import java.util.Map;
 
 /**
- * 管理端视频控制器
- * 处理管理员相关的视频功能
+ * Admin-side video controller
+ * Handles admin-related video features
  */
 @RestController
 @RequestMapping("/api/admin/videos")
-@Tag(name = "视频管理(管理端)", description = "管理端视频相关操作，包括视频管理、审核、统计等功能")
+@Tag(name = "Video Management (Admin Side)", description = "Admin-side video-related operations, including video management, review, statistics, and more")
 public class VideoAdminController {
 
     @Autowired
     private VideoService videoService;
 
     /**
-     * 管理端分页获取视频列表
-     * @param page 页码，默认1
-     * @param size 每页大小，默认10
-     * @param status 状态筛选（可选）
-     * @param uploaderType 上传者类型筛选（可选）
-     * @param keyword 搜索关键字（可选）
-     * @return 视频分页数据
+     * Admin-side paginated retrieval of the video list
+     * @param page the page number, default 1
+     * @param size the page size, default 10
+     * @param status the status filter (optional)
+     * @param uploaderType the uploader type filter (optional)
+     * @param keyword the search keyword (optional)
+     * @return the paginated video data
      */
     @GetMapping
-    @Operation(summary = "获取视频列表(管理端)", description = "管理端分页获取视频列表，支持多条件筛选")
+    @Operation(summary = "Get the video list (admin side)", description = "Admin-side paginated retrieval of the video list, supporting multi-condition filtering")
     public Result<IPage<Video>> getVideosForAdmin(
-            @Parameter(description = "页码，默认1") @RequestParam(defaultValue = "1") Integer page,
-            @Parameter(description = "每页大小，默认10") @RequestParam(defaultValue = "10") Integer size,
-            @Parameter(description = "状态：0-待审核，1-已发布，2-已拒绝，3-已下架") @RequestParam(required = false) Integer status,
-            @Parameter(description = "上传者类型：1-用户投稿，2-管理员上传") @RequestParam(required = false) Integer uploaderType,
-            @Parameter(description = "搜索关键字") @RequestParam(required = false) String keyword) {
+            @Parameter(description = "The page number, default 1") @RequestParam(defaultValue = "1") Integer page,
+            @Parameter(description = "The page size, default 10") @RequestParam(defaultValue = "10") Integer size,
+            @Parameter(description = "Status: 0 - pending review, 1 - published, 2 - rejected, 3 - taken offline") @RequestParam(required = false) Integer status,
+            @Parameter(description = "Uploader type: 1 - user submission, 2 - admin upload") @RequestParam(required = false) Integer uploaderType,
+            @Parameter(description = "Search keyword") @RequestParam(required = false) String keyword) {
         IPage<Video> result = videoService.getVideosForAdmin(page, size, status, uploaderType, keyword);
         return Result.success(result);
     }
 
     /**
-     * 管理员上传视频
-     * @param title 视频标题
-     * @param description 视频描述
-     * @param categoryId 分类ID
-     * @param tags 标签
-     * @param uploaderName 上传者名称
-     * @param duration 视频时长（秒）
-     * @param videoFile 视频文件
-     * @param coverFile 封面文件（可选）
-     * @return 上传结果
+     * Admin uploads a video
+     * @param title the video title
+     * @param description the video description
+     * @param categoryId the category ID
+     * @param tags the tags
+     * @param uploaderName the uploader name
+     * @param duration the video duration (seconds)
+     * @param videoFile the video file
+     * @param coverFile the cover file (optional)
+     * @return the upload result
      */
     @PostMapping("/upload")
-    @Operation(summary = "管理员上传视频", description = "管理员直接上传视频，无需审核直接发布")
+    @Operation(summary = "Admin uploads a video", description = "The admin uploads a video directly; it is published without review")
     public Result<Map<String, Object>> uploadVideoByAdmin(
-            @Parameter(description = "视频标题") @RequestParam String title,
-            @Parameter(description = "视频描述") @RequestParam(required = false) String description,
-            @Parameter(description = "分类ID") @RequestParam Long categoryId,
-            @Parameter(description = "标签") @RequestParam(required = false) String tags,
-            @Parameter(description = "上传者名称") @RequestParam String uploaderName,
-            @Parameter(description = "视频时长（秒）") @RequestParam(required = false) Integer duration,
-            @Parameter(description = "视频文件") @RequestParam MultipartFile videoFile,
-            @Parameter(description = "封面文件") @RequestParam(required = false) MultipartFile coverFile) {
-        
-        // 构建视频对象
+            @Parameter(description = "Video title") @RequestParam String title,
+            @Parameter(description = "Video description") @RequestParam(required = false) String description,
+            @Parameter(description = "Category ID") @RequestParam Long categoryId,
+            @Parameter(description = "Tags") @RequestParam(required = false) String tags,
+            @Parameter(description = "Uploader name") @RequestParam String uploaderName,
+            @Parameter(description = "Video duration (seconds)") @RequestParam(required = false) Integer duration,
+            @Parameter(description = "Video file") @RequestParam MultipartFile videoFile,
+            @Parameter(description = "Cover file") @RequestParam(required = false) MultipartFile coverFile) {
+
+        // Build the video object
         Video video = new Video();
         video.setTitle(title);
         video.setDescription(description);
@@ -78,90 +78,90 @@ public class VideoAdminController {
         video.setTags(tags);
         video.setUploaderName(uploaderName);
         video.setDuration(duration);
-        
-        // TODO: 从当前登录用户获取管理员ID，这里暂时使用固定值
+
+        // TODO: get the admin ID from the current logged-in user; a fixed value is used here for now
         Long adminId = 1L;
-        
+
         Map<String, Object> result = videoService.uploadVideoByAdmin(video, videoFile, coverFile, adminId);
         return Result.success(result);
     }
 
     /**
-     * 审核视频
-     * @param videoId 视频ID
-     * @param status 审核状态（1-通过，2-拒绝）
-     * @param reason 审核原因（拒绝时必填）
-     * @return 操作结果
+     * Review a video
+     * @param videoId the video ID
+     * @param status the review status (1 - approved, 2 - rejected)
+     * @param reason the review reason (required when rejecting)
+     * @return the operation result
      */
     @PostMapping("/{videoId}/audit")
-    @Operation(summary = "审核视频", description = "管理员审核用户投稿的视频，可以通过或拒绝")
+    @Operation(summary = "Review a video", description = "The admin reviews a user-submitted video and can approve or reject it")
     public Result<Void> auditVideo(
-            @Parameter(description = "视频ID") @PathVariable Long videoId,
-            @Parameter(description = "审核状态：1-通过，2-拒绝") @RequestParam Integer status,
-            @Parameter(description = "审核原因（拒绝时必填）") @RequestParam(required = false) String reason) {
-        
-        // TODO: 从当前登录用户获取管理员ID，这里暂时使用固定值
+            @Parameter(description = "Video ID") @PathVariable Long videoId,
+            @Parameter(description = "Review status: 1 - approved, 2 - rejected") @RequestParam Integer status,
+            @Parameter(description = "Review reason (required when rejecting)") @RequestParam(required = false) String reason) {
+
+        // TODO: get the admin ID from the current logged-in user; a fixed value is used here for now
         Long adminId = 1L;
-        
+
         videoService.auditVideo(videoId, status, reason, adminId);
         return Result.success(null);
     }
 
     /**
-     * 下架视频
-     * @param videoId 视频ID
-     * @return 操作结果
+     * Take a video offline
+     * @param videoId the video ID
+     * @return the operation result
      */
     @PostMapping("/{videoId}/offline")
-    @Operation(summary = "下架视频", description = "管理员将已发布的视频下架")
+    @Operation(summary = "Take a video offline", description = "The admin takes a published video offline")
     public Result<Void> offlineVideo(
-            @Parameter(description = "视频ID") @PathVariable Long videoId) {
-        
-        // TODO: 从当前登录用户获取管理员ID，这里暂时使用固定值
+            @Parameter(description = "Video ID") @PathVariable Long videoId) {
+
+        // TODO: get the admin ID from the current logged-in user; a fixed value is used here for now
         Long adminId = 1L;
-        
+
         videoService.offlineVideo(videoId, adminId);
         return Result.success(null);
     }
 
     /**
-     * 删除视频
-     * @param videoId 视频ID
-     * @return 操作结果
+     * Delete a video
+     * @param videoId the video ID
+     * @return the operation result
      */
     @DeleteMapping("/{videoId}")
-    @Operation(summary = "删除视频", description = "管理员删除视频（危险操作，会删除所有相关数据）")
+    @Operation(summary = "Delete a video", description = "The admin deletes a video (a dangerous operation that deletes all related data)")
     public Result<Void> deleteVideo(
-            @Parameter(description = "视频ID") @PathVariable Long videoId) {
-        
+            @Parameter(description = "Video ID") @PathVariable Long videoId) {
+
         videoService.deleteVideo(videoId);
         return Result.success(null);
     }
 
     /**
-     * 获取视频统计数据
-     * @return 统计数据
+     * Get video statistics
+     * @return the statistics data
      */
     @GetMapping("/statistics")
-    @Operation(summary = "获取视频统计", description = "获取视频相关的统计数据，用于仪表板展示")
+    @Operation(summary = "Get video statistics", description = "Get video-related statistics, used for dashboard display")
     public Result<Map<String, Object>> getVideoStatistics() {
         Map<String, Object> statistics = videoService.getVideoStatistics();
         return Result.success(statistics);
     }
 
     /**
-     * 获取视频详细统计数据
-     * @param videoId 视频ID
-     * @param days 统计天数，默认30天
-     * @return 详细统计数据
+     * Get detailed video statistics
+     * @param videoId the video ID
+     * @param days the number of days to count, default 30
+     * @return the detailed statistics data
      */
     @GetMapping("/{videoId}/stats")
-    @Operation(summary = "获取视频详细统计", description = "获取指定视频的详细统计数据，包括观看、点赞等趋势")
+    @Operation(summary = "Get detailed video statistics", description = "Get the detailed statistics of the specified video, including view and like trends")
     public Result<Map<String, Object>> getVideoDetailStats(
-            @Parameter(description = "视频ID") @PathVariable Long videoId,
-            @Parameter(description = "统计天数，默认30天") @RequestParam(defaultValue = "30") Integer days) {
-        
+            @Parameter(description = "Video ID") @PathVariable Long videoId,
+            @Parameter(description = "The number of days to count, default 30") @RequestParam(defaultValue = "30") Integer days) {
+
         Map<String, Object> stats = videoService.getVideoDetailStats(videoId, days);
         return Result.success(stats);
     }
-} 
+}

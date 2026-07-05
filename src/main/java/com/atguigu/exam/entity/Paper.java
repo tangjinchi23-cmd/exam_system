@@ -14,40 +14,40 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 /**
- * 试卷表 - 存储考试试卷的基本信息
+ * Paper table - stores the basic information of exam papers
  */
 @TableName(value ="paper")
 @Data
-@Schema(description = "试卷信息")
+@Schema(description = "Paper information")
 public class Paper extends BaseEntity {
 
-    @Schema(description = "试卷名称", 
-            example = "Java基础知识测试")
-    private String name; // 试卷名称
+    @Schema(description = "Paper name",
+            example = "Java Basics Knowledge Test")
+    private String name; // Paper name
 
-    @Schema(description = "试卷描述", 
-            example = "本试卷主要考察Java基础语法、面向对象编程等知识点")
-    private String description; // 试卷描述
+    @Schema(description = "Paper description",
+            example = "This paper mainly examines Java basic syntax, object-oriented programming, and other knowledge points")
+    private String description; // Paper description
 
-    @Schema(description = "试卷状态", 
-            example = "PUBLISHED", 
+    @Schema(description = "Paper status",
+            example = "PUBLISHED",
             allowableValues = {"DRAFT", "PUBLISHED", "STOPPED"})
     private String status;
 
-    @Schema(description = "试卷总分", 
+    @Schema(description = "Total score of the paper",
             example = "100.0")
-    private BigDecimal totalScore; // 总分
+    private BigDecimal totalScore; // Total score
 
-    @Schema(description = "题目数量", 
+    @Schema(description = "Number of questions",
             example = "20")
-    private Integer questionCount; // 题目数量
+    private Integer questionCount; // Number of questions
 
-    @Schema(description = "考试时长，单位：分钟", 
+    @Schema(description = "Exam duration, unit: minutes",
             example = "120")
-    private Integer duration; // 考试时长
+    private Integer duration; // Exam duration
 
-    @Schema(description = "试卷包含的题目列表，含题目详细信息和分值")
+    @Schema(description = "The list of questions contained in the paper, including question details and scores")
     @TableField(exist = false)
-    private List<Question> questions; // 题目列表，非数据库字段
+    private List<Question> questions; // Question list, non-database field
 
-} 
+}

@@ -10,45 +10,45 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * 考试排行榜VO - 排行榜展示专用数据对象
- * 只包含排行榜所需的核心字段，避免查询过多无用数据
+ * Exam ranking VO - a data object dedicated to ranking display
+ * Contains only the core fields required for the ranking, avoiding querying too much useless data
  */
 @Data
-@Schema(description = "考试排行榜信息")
+@Schema(description = "Exam ranking information")
 public class ExamRankingVO implements Serializable {
 
-    @Schema(description = "考试记录ID", example = "1")
-    private Integer id; // 考试记录ID
+    @Schema(description = "Exam record ID", example = "1")
+    private Integer id; // Exam record ID
 
-    @Schema(description = "考生姓名", example = "张三")
-    private String studentName; // 考生姓名
+    @Schema(description = "Candidate name", example = "John Doe")
+    private String studentName; // Candidate name
 
-    @Schema(description = "考试得分", example = "85")
-    private Integer score; // 考试得分
+    @Schema(description = "Exam score", example = "85")
+    private Integer score; // Exam score
 
-    @Schema(description = "试卷ID", example = "1")
-    private Integer examId; // 试卷ID
+    @Schema(description = "Paper ID", example = "1")
+    private Integer examId; // Paper ID
 
-    @Schema(description = "试卷名称", example = "Java基础知识测试")
-    private String paperName; // 试卷名称（通过关联查询获取）
+    @Schema(description = "Paper name", example = "Java Basics Knowledge Test")
+    private String paperName; // Paper name (obtained via a join query)
 
-    @Schema(description = "试卷总分", example = "100")
-    private BigDecimal paperTotalScore; // 试卷总分（通过关联查询获取）
+    @Schema(description = "Total score of the paper", example = "100")
+    private BigDecimal paperTotalScore; // Total score of the paper (obtained via a join query)
 
-    @Schema(description = "考试开始时间", example = "2024-01-15 09:00:00")
-    private LocalDateTime startTime; // 开始时间
+    @Schema(description = "Exam start time", example = "2024-01-15 09:00:00")
+    private LocalDateTime startTime; // Start time
 
-    @Schema(description = "考试结束时间", example = "2024-01-15 11:00:00")
-    private LocalDateTime endTime; // 结束时间
+    @Schema(description = "Exam end time", example = "2024-01-15 11:00:00")
+    private LocalDateTime endTime; // End time
 
-    @Schema(description = "考试用时（分钟）", example = "120")
-    private Long duration; // 考试用时，单位分钟
+    @Schema(description = "Exam time taken (minutes)", example = "120")
+    private Long duration; // Exam time taken, unit: minutes
 
     /**
-     * 为了保持前端兼容性，提供paper对象格式的数据
-     * 前端代码中使用 record.paper.name 和 record.paper.totalScore
+     * To maintain front-end compatibility, provide data in the paper object format.
+     * The front-end code uses record.paper.name and record.paper.totalScore
      */
-    @Schema(description = "试卷信息对象（兼容前端）")
+    @Schema(description = "Paper information object (front-end compatible)")
     public Map<String, Object> getPaper() {
         Map<String, Object> paper = new HashMap<>();
         paper.put("id", this.examId);
@@ -57,5 +57,5 @@ public class ExamRankingVO implements Serializable {
         return paper;
     }
 
-    private static final long serialVersionUID = 1L; // 序列化版本号
-} 
+    private static final long serialVersionUID = 1L; // Serialization version number
+}

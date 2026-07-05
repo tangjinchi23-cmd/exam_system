@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 
 
 /**
- * 真题分类管理Service实现类
+ * Past-exam-question category management Service implementation class
  */
 @Service
 public class QuestionCategoryServiceImpl implements QuestionCategoryService {

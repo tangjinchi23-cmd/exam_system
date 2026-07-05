@@ -3,27 +3,27 @@ package com.atguigu.exam.entity;
 import com.fasterxml.jackson.annotation.JsonCreator;
 
 /**
- * 题目类型的枚举
+ * Enumeration of question types
  */
 public enum QuestionType {
     /**
-     * 选择题
+     * Multiple choice question
      */
     CHOICE,
     /**
-     * 判断题
+     * True/false question
      */
     JUDGE,
     /**
-     * 简答题
+     * Short answer question
      */
     TEXT;
 
     /**
-     * 自定义一个创建方法，用于Jackson反序列化
-     * 这使得将字符串转换为枚举的过程更加健壮，可以忽略大小写
-     * @param value 前端传来的字符串值
-     * @return 对应的枚举常量，如果找不到则返回null或抛出异常
+     * A custom creation method for Jackson deserialization.
+     * This makes converting a string into an enum more robust and case-insensitive.
+     * @param value the string value passed from the front end
+     * @return the corresponding enum constant, or null if not found (or throws an exception)
      */
     @JsonCreator
     public static QuestionType fromString(String value) {
@@ -35,8 +35,8 @@ public enum QuestionType {
                 return type;
             }
         }
-        // 如果严格要求必须匹配，可以抛出异常
-        // throw new IllegalArgumentException("未知的题目类型: " + value);
-        return null; // 或者返回null，让后续的校验逻辑处理
+        // If a strict match is required, an exception can be thrown
+        // throw new IllegalArgumentException("Unknown question type: " + value);
+        return null; // Or return null and let the subsequent validation logic handle it
     }
-} 
+}

@@ -7,55 +7,55 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import java.util.List;
 
 /**
- * 公告服务接口
+ * Notice service interface
  */
 public interface NoticeService extends IService<Notice> {
     /**
-     * 获取所有启用的公告
-     * @return 公告列表
+     * Get all enabled notices
+     * @return the notice list
      */
     Result<List<Notice>> getActiveNotices();
 
     /**
-     * 获取最新的几条公告
-     * @param limit 限制数量
-     * @return 公告列表
+     * Get the latest few notices
+     * @param limit the maximum number to return
+     * @return the notice list
      */
     Result<List<Notice>> getLatestNotices(int limit);
 
     /**
-     * 获取所有公告（管理页面用）
-     * @return 公告列表
+     * Get all notices (used by the admin page)
+     * @return the notice list
      */
     Result<List<Notice>> getAllNotices();
 
     /**
-     * 添加公告
-     * @param notice 公告对象
-     * @return 操作结果
+     * Add a notice
+     * @param notice the notice object
+     * @return the operation result
      */
     Result<String> addNotice(Notice notice);
 
     /**
-     * 更新公告
-     * @param notice 公告对象
-     * @return 操作结果
+     * Update a notice
+     * @param notice the notice object
+     * @return the operation result
      */
     Result<String> updateNotice(Notice notice);
 
     /**
-     * 删除公告
-     * @param id 公告ID
-     * @return 操作结果
+     * Delete a notice
+     * @param id the notice ID
+     * @return the operation result
      */
     Result<String> deleteNotice(Long id);
 
     /**
-     * 启用/禁用公告
-     * @param id 公告ID
-     * @param isActive 是否启用
-     * @return 操作结果
+     * Enable/disable a notice
+     * @param id the notice ID
+     * @param isActive whether to enable it
+     * @return the operation result
      */
     Result<String> toggleNoticeStatus(Long id, Boolean isActive);
 
-} 
+}

@@ -11,37 +11,37 @@ import org.springframework.web.bind.annotation.*;
 
 
 /**
- * 用户控制器 - 处理用户认证和权限管理相关的HTTP请求
- * 包括用户登录、权限验证等功能
+ * User controller - handles HTTP requests related to user authentication and permission management
+ * Includes user login, permission verification, and more
  */
-@RestController  // REST控制器，返回JSON数据
-@RequestMapping("/api/user")  // 用户API路径前缀
-@CrossOrigin(origins = "*")  // 允许跨域访问
-@Tag(name = "用户管理", description = "用户相关操作，包括登录认证、权限验证等功能")  // Swagger API分组
+@RestController  // REST controller, returns JSON data
+@RequestMapping("/api/user")  // User API path prefix
+@CrossOrigin(origins = "*")  // Allow cross-origin access
+@Tag(name = "User Management", description = "User-related operations, including login authentication, permission verification, and more")  // Swagger API group
 public class UserController {
-    
+
 
     /**
-     * 用户登录
-     * @param loginRequestVo 登录请求
-     * @return 登录结果
+     * User login
+     * @param loginRequestVo the login request
+     * @return the login result
      */
-    @PostMapping("/login")  // 处理POST请求
-    @Operation(summary = "用户登录", description = "用户通过用户名和密码进行登录验证，返回用户信息和token")  // API描述
+    @PostMapping("/login")  // Handle POST requests
+    @Operation(summary = "User login", description = "The user logs in with a username and password, and receives user information and a token")  // API description
     public Result<LoginResponseVo> login(@RequestBody LoginRequestVo loginRequestVo) {
         return Result.success(null);
     }
-    
+
     /**
-     * 检查用户权限
-     * @param userId 用户ID
-     * @return 权限检查结果
+     * Check user permissions
+     * @param userId the user ID
+     * @return the permission check result
      */
-    @GetMapping("/check-admin/{userId}")  // 处理GET请求
-    @Operation(summary = "检查管理员权限", description = "验证指定用户是否具有管理员权限")  // API描述
+    @GetMapping("/check-admin/{userId}")  // Handle GET requests
+    @Operation(summary = "Check admin permission", description = "Verify whether the specified user has admin permission")  // API description
     public Result<Boolean> checkAdmin(
-            @Parameter(description = "用户ID") @PathVariable Long userId) {
+            @Parameter(description = "User ID") @PathVariable Long userId) {
 
         return Result.success(true);
     }
-} 
+}

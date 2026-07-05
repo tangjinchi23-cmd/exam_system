@@ -12,7 +12,7 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * 公告服务实现类
+ * Notice service implementation class
  */
 @Service
 public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> implements NoticeService {
@@ -23,7 +23,7 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             List<Notice> notices = baseMapper.selectActiveNotices();
             return Result.success(notices);
         } catch (Exception e) {
-            return Result.error("获取公告失败：" + e.getMessage());
+            return Result.error("Failed to get notices: " + e.getMessage());
         }
     }
 
@@ -33,7 +33,7 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             List<Notice> notices = baseMapper.selectLatestNotices(limit);
             return Result.success(notices);
         } catch (Exception e) {
-            return Result.error("获取最新公告失败：" + e.getMessage());
+            return Result.error("Failed to get the latest notices: " + e.getMessage());
         }
     }
 
@@ -45,7 +45,7 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             List<Notice> notices = this.list(wrapper);
             return Result.success(notices);
         } catch (Exception e) {
-            return Result.error("获取公告列表失败：" + e.getMessage());
+            return Result.error("Failed to get the notice list: " + e.getMessage());
         }
     }
 
@@ -55,23 +55,23 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             notice.setCreateTime(new Date());
             notice.setUpdateTime(new Date());
             if (notice.getIsActive() == null) {
-                notice.setIsActive(true); // 默认启用
+                notice.setIsActive(true); // Enabled by default
             }
             if (notice.getPriority() == null) {
-                notice.setPriority(0); // 默认普通优先级
+                notice.setPriority(0); // Normal priority by default
             }
             if (notice.getType() == null) {
-                notice.setType("NOTICE"); // 默认通知类型
+                notice.setType("NOTICE"); // Notice type by default
             }
 
             boolean success = this.save(notice);
             if (success) {
-                return Result.success("公告添加成功");
+                return Result.success("Notice added successfully");
             } else {
-                return Result.error("公告添加失败");
+                return Result.error("Failed to add the notice");
             }
         } catch (Exception e) {
-            return Result.error("公告添加失败：" + e.getMessage());
+            return Result.error("Failed to add the notice: " + e.getMessage());
         }
     }
 
@@ -81,12 +81,12 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             notice.setUpdateTime(new Date());
             boolean success = this.updateById(notice);
             if (success) {
-                return Result.success("公告更新成功");
+                return Result.success("Notice updated successfully");
             } else {
-                return Result.error("公告更新失败");
+                return Result.error("Failed to update the notice");
             }
         } catch (Exception e) {
-            return Result.error("公告更新失败：" + e.getMessage());
+            return Result.error("Failed to update the notice: " + e.getMessage());
         }
     }
 
@@ -95,12 +95,12 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
         try {
             boolean success = this.removeById(id);
             if (success) {
-                return Result.success("公告删除成功");
+                return Result.success("Notice deleted successfully");
             } else {
-                return Result.error("公告删除失败");
+                return Result.error("Failed to delete the notice");
             }
         } catch (Exception e) {
-            return Result.error("公告删除失败：" + e.getMessage());
+            return Result.error("Failed to delete the notice: " + e.getMessage());
         }
     }
 
@@ -114,13 +114,13 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
 
             boolean success = this.updateById(notice);
             if (success) {
-                String status = isActive ? "启用" : "禁用";
-                return Result.success("公告" + status + "成功");
+                String status = isActive ? "enable" : "disable";
+                return Result.success("Notice " + status + " succeeded");
             } else {
-                return Result.error("公告状态更新失败");
+                return Result.error("Failed to update the notice status");
             }
         } catch (Exception e) {
-            return Result.error("公告状态更新失败：" + e.getMessage());
+            return Result.error("Failed to update the notice status: " + e.getMessage());
         }
     }
-} 
+}

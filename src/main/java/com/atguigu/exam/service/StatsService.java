@@ -4,13 +4,13 @@ package com.atguigu.exam.service;
 import com.atguigu.exam.vo.StatsVo;
 
 /**
- * 统计数据服务接口
+ * Statistics service interface
  */
 public interface StatsService {
-    
+
     /**
-     * 获取系统统计数据
-     * @return 统计数据DTO
+     * Get the system statistics data
+     * @return the statistics data DTO
      */
     StatsVo getSystemStats();
 } 

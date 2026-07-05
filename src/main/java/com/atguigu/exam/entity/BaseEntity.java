@@ -1,6 +1,7 @@
 package com.atguigu.exam.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
@@ -11,18 +12,24 @@ import java.util.Date;
 @Data
 public class BaseEntity implements Serializable {
 
-    @Schema(description = "主键")
+    @Schema(description = "Primary key")
     @TableId(value = "id", type = IdType.AUTO)
     private Long id;
 
-    @Schema(description = "创建时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @Schema(description = "Creation time")
     private Date createTime;
 
-    @Schema(description = "修改时间")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
+    @JsonIgnore
+    @Schema(description = "Update time")
     private Date updateTime;
 
-    @Schema(description = "逻辑删除")
+    @JsonIgnore
+    @Schema(description = "Logical delete flag")
     @TableField("is_deleted")
+    @TableLogic
+
     private Byte isDeleted;
 
 }

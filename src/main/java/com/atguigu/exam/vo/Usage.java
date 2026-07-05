@@ -6,27 +6,27 @@ import lombok.Data;
 import java.io.Serializable;
 
 /**
- * AI Token使用情况Vo
+ * AI token usage Vo
  */
 @Data
 public class Usage implements Serializable {
     /**
-     * 提示词Token数
+     * Number of prompt tokens
      */
     @JsonProperty("prompt_tokens")
-    private int promptTokens; // 提示词Token数
+    private int promptTokens; // Number of prompt tokens
 
     /**
-     * 完成Token数
+     * Number of completion tokens
      */
     @JsonProperty("completion_tokens")
-    private int completionTokens; // 完成Token数
+    private int completionTokens; // Number of completion tokens
 
     /**
-     * 总Token数
+     * Total number of tokens
      */
     @JsonProperty("total_tokens")
-    private int totalTokens; // 总Token数
+    private int totalTokens; // Total number of tokens
 
-    private static final long serialVersionUID = 1L; // 序列化版本UID
-} 
+    private static final long serialVersionUID = 1L; // Serialization version UID
+}
